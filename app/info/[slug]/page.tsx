@@ -4,7 +4,7 @@ import {BreadcrumbData,StructuredData} from '../../../components/structured-data
 import {content} from '../../../lib/catalog';
 import {AboutPage,ServicesPage,ProjectsPage,ContactPage} from '../../../components/company-pages';
 import {company,companyInformationPages,services} from '../../../lib/company';
-import {absolute,brandedMetadata,pageMetadata,publicPages,shareImage,storeId} from '../../../lib/seo';
+import {absolute,brandedMetadata,pageMetadata,publicPages,storeId} from '../../../lib/seo';
 
 export const dynamic='force-dynamic';
 type Params={params:Promise<{slug:string}>};
@@ -17,7 +17,7 @@ export async function generateMetadata({params}:Params) {
   if(!data)return {};
   return pageMetadata({
     path:'/info/'+encodeURIComponent(slug),title:data.title,description:data.body.replace(/\s+/g,' ').slice(0,160),
-  },shareImage('home'));
+  });
 }
 
 export default async function Page({params}:Params) {

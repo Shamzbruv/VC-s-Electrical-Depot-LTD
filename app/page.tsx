@@ -3,7 +3,7 @@ import {catalog} from '../lib/catalog';
 import {company,completedProjects} from '../lib/company';
 import {ServicesGrid} from '../components/company-pages';
 import {categories,categoryImage} from '../lib/categories';
-import {absolute,brandedMetadata,storeId,publicPages,shareImage} from '../lib/seo';
+import {absolute,brandedMetadata,storeId,publicPages} from '../lib/seo';
 import {StructuredData} from '../components/structured-data';
 export const dynamic='force-dynamic';
 export const metadata=brandedMetadata('home');
@@ -13,7 +13,7 @@ const business={
   '@graph':[
     {'@type':'WebPage','@id':absolute('/#home'),url:absolute('/'),name:company.displayName,
       isPartOf:{'@id':absolute('/#website')},about:{'@id':storeId},
-      primaryImageOfPage:{'@type':'ImageObject',url:absolute(shareImage('home')),width:1200,height:630}},
+      primaryImageOfPage:{'@type':'ImageObject',url:absolute('/share/v2/home.jpg'),width:1200,height:630}},
     {'@type':'WebSite','@id':absolute('/#website'),url:absolute('/'),name:company.displayName,alternateName:['VC’s Electrical Depot','VCs Electrical',company.name],inLanguage:'en-JM',publisher:{'@id':storeId}},
     {'@type':'HardwareStore','@id':storeId,name:company.displayName,legalName:company.name,alternateName:company.tradingName,
       url:absolute('/'),logo:absolute('/brand/logo-master.png'),image:absolute('/brand/logo-master.png'),

@@ -3,7 +3,7 @@ import {notFound} from 'next/navigation';
 import {catalog} from '../../../lib/catalog';
 import {Header,Footer,ProductCard} from '../../../components/ui';
 import {BreadcrumbData,StructuredData} from '../../../components/structured-data';
-import {absolute,pageMetadata,productPhoto,shareImage} from '../../../lib/seo';
+import {absolute,pageMetadata,productPhoto} from '../../../lib/seo';
 import Detail from './product';
 
 export const dynamic='force-dynamic';
@@ -15,12 +15,11 @@ export async function generateMetadata({params}:Params) {
   const {slug}=await params;
   const product=(await products()).find(item=>item.slug===slug);
   if(!product)return {};
-  const photo=productPhoto(product.image);
   return pageMetadata({
     path:pathFor(slug),
     title:product.name,
     description:product.description.trim().replace(/\s+/g,' ').slice(0,155)||'Enquire about '+product.name+' (SKU '+product.sku+') from our Kingston electrical depot.',
-  },photo||shareImage('products'),{alt:photo?product.name:'VC’s Electrical Depot'});
+  });
 }
 
 export default async function Page({params}:Params) {

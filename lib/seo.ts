@@ -30,20 +30,19 @@ export const categoryPage = (category: typeof categories[number]):SeoPage => ({
   image:categoryImage(category.slug),
 });
 
-export const shareImage = (key:string) => '/share/v2/'+key+'.jpg';
+const socialImageUrl = absolute('/icon-512.png');
+const socialImageAlt = 'VC’s Electrical Depot lightning-bolt logo';
 export const sharePages:Record<string,SeoPage> = {
   ...publicPages,
   ...Object.fromEntries(categories.map(category=>[category.slug,categoryPage(category)])),
 };
 
-export function pageMetadata(page:SeoPage, image:string, options:{index?:boolean;alt?:string;dimensions?:{width:number;height:number};imageType?:string}={}):Metadata {
+export function pageMetadata(page:SeoPage, options:{index?:boolean}={}):Metadata {
   const url = absolute(page.path);
-  const imageUrl = absolute(image);
   const home = page.path === '/';
   const title = home
     ? company.displayName+' | Electrical Supplies in Kingston, Jamaica'
     : page.title+' | '+company.displayName;
-  const imageType = options.imageType || (imageUrl.endsWith('.jpg') ? 'image/jpeg' : undefined);
   return {
     title:home ? {absolute:title} : page.title,
     description:page.description,
@@ -51,12 +50,12 @@ export function pageMetadata(page:SeoPage, image:string, options:{index?:boolean
     robots:options.index===false ? {index:false,follow:true} : {index:true,follow:true,googleBot:{index:true,follow:true,'max-image-preview':'large'}},
     openGraph:{
       type:'website',locale:'en_JM',siteName:company.displayName,title,description:page.description,url,
-      images:[{url:imageUrl,secureUrl:imageUrl,type:imageType,alt:options.alt||page.title,...options.dimensions}],
+      images:[{url:socialImageUrl,secureUrl:socialImageUrl,type:'image/png',alt:socialImageAlt,width:512,height:512}],
     },
-    twitter:{card:'summary_large_image',title,description:page.description,images:[{url:imageUrl,alt:options.alt||page.title}]},
+    twitter:{card:'summary',title,description:page.description,images:[{url:socialImageUrl,alt:socialImageAlt}]},
   };
 }
-export const brandedMetadata = (key:string) => pageMetadata(sharePages[key],shareImage(key),{dimensions:{width:1200,height:630},imageType:'image/jpeg',alt:key==='home'?'VC’s Electrical Depot logo and electrical supplies in Kingston':sharePages[key].title});
+export const brandedMetadata = (key:string) => pageMetadata(sharePages[key]);
 
 export function productPhoto(value:string) {
   try {
