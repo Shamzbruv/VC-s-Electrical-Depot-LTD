@@ -1,0 +1,136 @@
+'use client';
+
+import {useState} from 'react';
+import {Brand} from '../../components/ui';
+import {
+  campaignRoutes,emptyPromotion,findTheme,promotionStatus,saleTypes,themes,validatePromotion,
+  type CampaignRecord,type Promotion,type ThemeId,
+} from '../../lib/campaigns';
+import {useOps} from './portal-context';
+import {Feedback,Field,Panel,useAction,useWorkspace} from './workspace';
+
+type PublicProduct={id:string;name:string;sku:string};
+
+function readPromotion(value:unknown) {
+  try {return validatePromotion(value);} catch {return emptyPromotion;}
+}
+
+export function Promotions() {
+  const record=useWorkspace<CampaignRecord>('website',{route:campaignRoutes.promotion});
+  const items=useWorkspace<PublicProduct[]>('storefront_products');
+  return <>
+    <Feedback message={record.error||items.error} failed/>
+    {record.data&&items.data
+      ? <PromotionForm record={record.data} products={items.data} reload={record.reload}/>
+      : !record.error&&!items.error&&<p role="status">Loading sale settings…</p>}
+  </>;
+}
+
+function PromotionForm({record,products,reload}:{record:CampaignRecord;products:PublicProduct[];reload:()=>Promise<CampaignRecord>}) {
+  const {preview}=useOps();
+  const action=useAction();
+  const [sale,setSale]=useState(()=>readPromotion(record.draft.promotion));
+  const [search,setSearch]=useState('');
+  const [message,setMessage]=useState('');
+  const [saved,setSaved]=useState('');
+  const [revision,setRevision]=useState(record.revision);
+  const [published,setPublished]=useState(()=>readPromotion(record.published.promotion));
+  const [confirm,setConfirm]=useState(false);
+  const publicIds=new Set(products.map(product=>product.id));
+  const unavailable=sale.productIds.filter(id=>!publicIds.has(id));
+  const selected=products.filter(product=>sale.productIds.includes(product.id));
+  const matches=products.filter(product=>(product.name+' '+product.sku).toLowerCase().includes(search.trim().toLowerCase()));
+  const update=<K extends keyof Promotion>(key:K,value:Promotion[K])=>{setSale({...sale,[key]:value});setConfirm(false);setSaved('');};
+  async function save(value:Promotion,publish:boolean) {
+    setMessage('');setSaved('');
+    try {validatePromotion(value,publish);} catch(error){setMessage((error as Error).message);return;}
+    // Refresh the revision in place so the success message and form position survive.
+    await action.run('campaign_save',{kind:'promotion',publish,revision,value},async()=>{
+      const next=await reload();
+      setRevision(next.revision);
+      setSale(readPromotion(next.draft.promotion));
+      setPublished(readPromotion(next.published.promotion));
+      setConfirm(false);
+      setSaved(publish?'Sale settings published.':'Draft saved.');
+    });
+  }
+  return <>
+    <Panel title="Current website sale" note="The website shows one promotion at a time. Products appear on the homepage and in the catalogue, with a link to request a sale quote.">
+      <div className="ops-actions"><strong>{promotionStatus(published)}</strong>
+        {published.name&&<span>{published.name} · {published.discount}% off · {published.starts} to {published.ends}</span>}
+        <a href="/#current-sale" target="_blank" rel="noreferrer">View homepage</a>
+      </div>
+      <p className="ops-muted">Dates use Jamaica time. The sale starts at midnight on the first day and stays visible through the end of the last day.</p>
+    </Panel>
+    <Panel title="Edit your promotion" note="Choose a sale type, enter the percentage off, set dates and tick the eligible products. Save a draft to return later, or review and publish when ready.">
+      {preview&&<p className="ops-muted">Exit role preview to save or publish changes.</p>}
+      <form onSubmit={event=>{event.preventDefault();setMessage('');try{validatePromotion(sale,true);setConfirm(true);}catch(error){setMessage((error as Error).message);}}}>
+        <div className="ops-fields">
+          <Field title="Sale type"><select value={sale.type} onChange={event=>{
+            const type=event.target.value as Promotion['type'];
+            setSale({...sale,type,name:!sale.name||sale.name===sale.type?type:sale.name});setConfirm(false);setSaved('');
+          }}>{saleTypes.map(type=><option key={type}>{type}</option>)}</select></Field>
+          <Field title="Public title"><input maxLength={90} value={sale.name} onChange={e=>update('name',e.target.value)} placeholder="Christmas Sale"/></Field>
+          <Field title="Percentage off"><input type="number" step="0.01" min="0" max="100" value={sale.discount||''} onChange={e=>update('discount',Number(e.target.value))} placeholder="Enter discount"/></Field>
+          <Field title="First sale day"><input type="date" value={sale.starts} onChange={e=>update('starts',e.target.value)}/></Field>
+          <Field title="Last sale day"><input type="date" min={sale.starts||undefined} value={sale.ends} onChange={e=>update('ends',e.target.value)}/></Field>
+          <label className="campaign-toggle"><input type="checkbox" checked={sale.enabled} onChange={e=>update('enabled',e.target.checked)}/> Enable this promotion when published</label>
+        </div>
+        <Field title="Offer details and exclusions"><textarea maxLength={600} value={sale.details} onChange={e=>update('details',e.target.value)} placeholder="Add any quantity requirements, exclusions or stock limitations."/></Field>
+        <fieldset className="campaign-products">
+          <legend>Sale products ({selected.length} selected)</legend>
+          <Field title="Find a public product"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or SKU"/></Field>
+          {selected.length>0&&<div className="campaign-chips" aria-label="Selected products">{selected.map(product=><button type="button" key={product.id} onClick={()=>update('productIds',sale.productIds.filter(id=>id!==product.id))} aria-label={'Remove '+product.name}>{product.name} ×</button>)}</div>}
+          {unavailable.length>0&&<p><button type="button" onClick={()=>update('productIds',sale.productIds.filter(id=>publicIds.has(id)))}>Remove {unavailable.length} unavailable product(s)</button></p>}
+          <div className="campaign-product-options">{matches.map(product=><label key={product.id}><input type="checkbox" checked={sale.productIds.includes(product.id)} disabled={sale.productIds.length>=60&&!sale.productIds.includes(product.id)} onChange={e=>update('productIds',e.target.checked?[...sale.productIds,product.id]:sale.productIds.filter(id=>id!==product.id))}/><span>{product.name}<small>{product.sku}</small></span></label>)}
+          {!matches.length&&<p className="ops-muted">No public products match. Publish products in the Products tab before adding them to a sale.</p>}</div>
+        </fieldset>
+        <Feedback message={message||(action.failed?action.message:saved)} failed={!!message||action.failed}/>
+        <div className="ops-actions">
+          <button type="button" disabled={preview||action.busy} onClick={()=>void save(sale,false)}>Save draft</button>
+          <button type="submit" className="ops-primary" disabled={preview||action.busy}>Review and publish</button>
+        </div>
+        {confirm&&<div className="campaign-review">
+          <strong>{sale.enabled?sale.name+' · '+sale.discount+'% off': 'Turn off the website promotion'}</strong>
+          {sale.enabled&&<p>{selected.length} public products · {sale.starts} to {sale.ends} · {promotionStatus(sale)}</p>}
+          <div className="ops-actions"><button type="button" className="ops-primary" disabled={action.busy} onClick={()=>void save(sale,true)}>Confirm publish</button><button type="button" onClick={()=>setConfirm(false)}>Back to editing</button></div>
+        </div>}
+      </form>
+    </Panel>
+  </>;
+}
+
+export function Themes() {
+  const record=useWorkspace<CampaignRecord>('website',{route:campaignRoutes.theme});
+  return <>
+    <Feedback message={record.error} failed/>
+    {record.data?<ThemeForm record={record.data} reload={record.reload}/>:!record.error&&<p role="status">Loading themes…</p>}
+  </>;
+}
+
+function ThemeForm({record,reload}:{record:CampaignRecord;reload:()=>Promise<CampaignRecord>}) {
+  const {preview}=useOps();
+  const action=useAction();
+  const live=findTheme(record.published.theme)||themes[0];
+  const [chosen,setChosen]=useState<ThemeId>(()=>live.id);
+  const active=findTheme(chosen)||themes[0];
+  return <Panel title="Choose a storefront theme" note="Pick a theme to preview it below, then apply it to the public website. Seasonal themes can be reused every year. Select Classic to restore the standard colours.">
+    <p><strong>Currently live:</strong> {live.name}</p>
+    <fieldset className="campaign-themes">
+      <legend className="sr-only">Seasonal themes</legend>
+      {themes.map(theme=><label className="campaign-theme" key={theme.id}>
+        <input type="radio" name="storefront-theme" value={theme.id} checked={chosen===theme.id} onChange={()=>setChosen(theme.id)}/>
+        <span className="campaign-swatches" aria-hidden="true"><i style={{background:theme.dark}}/><i style={{background:theme.accent}}/></span>
+        <strong>{theme.name}</strong><small>{theme.detail}</small>
+      </label>)}
+    </fieldset>
+    <div className="campaign-theme-preview" data-store-theme={active.id}>
+      <div className="campaign-preview-top">Preview · {active.name}</div>
+      <div className="campaign-preview-body"><Brand/><span className="button amber">Browse products</span></div>
+    </div>
+    <p className="ops-muted">Themes change the website’s appearance. To advertise a discount, publish an offer in Promotions.</p>
+    {preview&&<p className="ops-muted">Exit role preview to apply a theme.</p>}
+    <Feedback message={action.message} failed={action.failed}/>
+    <button type="button" className="ops-primary" disabled={preview||action.busy||chosen===live.id} onClick={()=>void action.run('campaign_save',{kind:'theme',publish:true,revision:record.revision,value:chosen},reload,active.name+' theme is live.')}>Apply {active.name} theme</button>
+  </Panel>;
+}

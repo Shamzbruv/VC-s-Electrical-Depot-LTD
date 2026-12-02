@@ -6,7 +6,11 @@ import {company} from '../lib/company';
 export {Zap,Search,UserRound,ShoppingCart,ChevronDown,ArrowRight,Menu,X,MapPin,Truck,ShieldCheck,PackageCheck,Headphones,Check,Plus,Minus};
 export function Brand({light=false}:{light?:boolean}) {
   return <a className={'brand brand-official depot-brand '+(light?'light':'')} href="/" aria-label="VC’s Electrical Depot home">
-    <img className="official-logo" src="/brand/logo-master.webp" alt="VC’s Electrical Depot — Quality Products at Affordable Prices" width="1000" height="560"/>
+    <span className="brand-art" data-website-ignore>
+      <img className="official-logo" src="/brand/logo-master.webp" alt="" width="1000" height="560"/>
+      <span className="brand-holiday-hat" aria-hidden="true"/>
+    </span>
+    <span className="brand-motto">{company.tagline}</span>
   </a>;
 }
 export function Header() {
@@ -25,7 +29,7 @@ export function Header() {
       </nav></div>
     </header></>;
 }
-export function Footer(){return <footer><div className="wrap footer-grid" data-nosnippet=""><div><Brand light/><p>{company.tagline}</p><small>Electrical supplies & contracting<br/>Wholesale & retail • Established 2006</small><div className="footer-contact"><a href={company.phoneHref}>{company.phone}</a><a href={'mailto:'+company.email}>{company.email}</a><a href={company.mapsHref} target="_blank" rel="noreferrer">21 Mannings Hill Road<br/>Kingston 8, Jamaica</a></div></div><div><h4>Explore VC’s</h4><a href="/shop">Browse products</a><a href="/info/services">Products & services</a><a href="/info/projects">Completed projects</a><a href="/info/about">Our story & team</a><a href="/quotes">Trade & bulk quotations</a></div><div><h4>Here to help</h4><a href="/info/shipping">Delivery & collection</a><a href="/info/faq">Frequently asked questions</a><a href="/info/contact">Contact the depot</a></div><div className="footer-project"><img className="footer-monogram" src="/brand/logo-mark.webp" alt="" width="80" height="80"/><span className="eyebrow">LET’S GET TO WORK</span><h3>Your project.<br/>Our experience.</h3><p>From a materials list to an electrical installation. Let’s make the right connection.</p><a href="/quotes">Get a project quote <ArrowRight size={17}/></a></div></div><div className="wrap footer-bottom" data-nosnippet=""><span>© {new Date().getFullYear()} {company.name}</span><div><a href="/info/privacy">Privacy</a><a href="/info/terms">Terms</a><a href="/admin">Staff portal <ArrowRight size={12}/></a></div></div></footer>}
+export function Footer(){return <footer><div className="wrap footer-grid" data-nosnippet=""><div><Brand light/><small>Electrical supplies & contracting<br/>Wholesale & retail • Established 2006</small><div className="footer-contact"><a href={company.phoneHref}>{company.phone}</a><a href={'mailto:'+company.email}>{company.email}</a><a href={company.mapsHref} target="_blank" rel="noreferrer">21 Mannings Hill Road<br/>Kingston 8, Jamaica</a></div></div><div><h4>Explore VC’s</h4><a href="/shop">Browse products</a><a href="/info/services">Products & services</a><a href="/info/projects">Completed projects</a><a href="/info/about">Our story & team</a><a href="/quotes">Trade & bulk quotations</a></div><div><h4>Here to help</h4><a href="/info/shipping">Delivery & collection</a><a href="/info/faq">Frequently asked questions</a><a href="/info/contact">Contact the depot</a></div><div className="footer-project"><img className="footer-monogram" src="/brand/logo-mark.webp" alt="" width="80" height="80"/><span className="eyebrow">LET’S GET TO WORK</span><h3>Your project.<br/>Our experience.</h3><p>From a materials list to an electrical installation. Let’s make the right connection.</p><a href="/quotes">Get a project quote <ArrowRight size={17}/></a></div></div><div className="wrap footer-bottom" data-nosnippet=""><span>© {new Date().getFullYear()} {company.name}</span><div><a href="/info/privacy">Privacy</a><a href="/info/terms">Terms</a><a href="/admin">Staff portal <ArrowRight size={12}/></a></div></div></footer>}
 export function ProductCard({p}:{p:Product}) {
   return <article className="product-card"><a href={'/product/'+p.slug} className="product-picture">
     <img src={p.image} alt={p.name} loading="lazy"/><span className="quick-look">View product <ArrowRight size={14}/></span></a>

@@ -1,0 +1,124 @@
+.brand.brand-official.depot-brand {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.depot-brand .brand-art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 138px);
+  aspect-ratio: 1000 / 508;
+}
+.depot-brand .brand-art > img.official-logo {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+.brand-motto {
+  font-size: 8px;
+  font-weight: 750;
+  color: #263d7b;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.depot-brand.light .brand-motto,
+.ops-sidebar .brand-motto { color: #e5edf9; }
+.brand-holiday-hat { display: none; }
+[data-store-theme="christmas"] .brand-holiday-hat {
+  position: absolute;
+  display: block;
+  width: 25px;
+  height: 16px;
+  top: 7%;
+  left: 40%;
+  border-radius: 95% 80% 15% 20%;
+  background: #ce2438;
+  border-bottom: 4px solid #fff;
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 1px 1px #0005);
+}
+[data-store-theme="christmas"] .brand-holiday-hat::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+[data-store-theme] { --season-dark: #20326b; --season-gold: #ffbf00; }
+[data-store-theme="new-year"] { --season-dark: #272139; --season-gold: #e6c675; }
+[data-store-theme="valentine"] { --season-dark: #76264b; --season-gold: #ffc5d4; }
+[data-store-theme="easter"] { --season-dark: #443773; --season-gold: #d8e59c; }
+[data-store-theme="summer"] { --season-dark: #0a5965; --season-gold: #ffd35e; }
+[data-store-theme="independence"] { --season-dark: #0b4c34; --season-gold: #ffcf43; }
+[data-store-theme="heroes"] { --season-dark: #47301e; --season-gold: #f1ce8a; }
+[data-store-theme="black-friday"] { --season-dark: #202123; --season-gold: #ffe16b; }
+[data-store-theme="christmas"] { --season-dark: #164736; --season-gold: #ffdb77; }
+html[data-store-theme]:not([data-store-theme="classic"]) .topline,
+html[data-store-theme]:not([data-store-theme="classic"]) footer,
+.campaign-preview-top { background: var(--season-dark); color: #fff; }
+html[data-store-theme]:not([data-store-theme="classic"]) .store-header {
+  border-bottom: 3px solid var(--season-gold);
+}
+[data-store-theme]:not([data-store-theme="classic"]) .button.amber,
+[data-store-theme] .campaign-preview-body .button.amber {
+  color: #142038;
+  background: var(--season-gold);
+}
+.sale-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--season-dark, #20326b);
+  color: white;
+  padding: clamp(20px, 4vw, 38px);
+  border-radius: 16px;
+}
+.sale-heading .eyebrow { color: var(--season-gold, #ffbf00); }
+.sale-heading h2 { margin: 8px 0; color: white; }
+.sale-heading p { margin: 5px 0; }
+.sale-heading p:empty { display: none; }
+.sale-discount {
+  display: inline-block;
+  background: var(--season-gold, #ffbf00);
+  color: #142038;
+  padding: 10px 18px;
+  font-size: clamp(22px, 4vw, 36px);
+  border-radius: 10px;
+}
+.sale-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.sale-product { border: 1px solid #e1e7f0; border-radius: 12px; overflow: hidden; background: #fff; }
+.sale-product img { display: block; width: 100%; height: 160px; object-fit: contain; padding: 12px; background: #f6f8fb; }
+.sale-product > div { padding: 16px; }
+.sale-product h3 { margin: 9px 0 12px; }
+.sale-pill { border-radius: 20px; padding: 4px 9px; background: #fff1c3; color: #613f03; font-weight: 750; font-size: 12px; }
+.campaign-products,.campaign-themes { min-width: 0; border: 1px solid #d9e1ed; border-radius: 10px; padding: 14px; margin: 12px 0 18px; }
+.campaign-product-options { max-height: 270px; overflow: auto; }
+.campaign-product-options label,.campaign-toggle { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.campaign-product-options small { display: block; color: #54647a; }
+.campaign-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.campaign-review { border: 1px solid #d9e1ed; background: #f6f8fb; border-radius: 10px; padding: 14px; margin-top: 12px; }
+.campaign-themes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 10px; }
+.campaign-theme { display: grid; gap: 7px; padding: 12px; border: 1px solid #dbe3ee; border-radius: 8px; cursor: pointer; }
+.campaign-theme input { justify-self: start; }
+.campaign-theme:has(input:checked) { outline: 2px solid #355fa8; background: #f4f7fd; }
+.campaign-swatches { display: flex; gap: 5px; }
+.campaign-swatches i { display: block; width: 24px; height: 17px; border-radius: 3px; }
+.campaign-theme-preview { border: 1px solid #d9e1ed; border-radius: 10px; overflow: hidden; }
+.campaign-preview-top { padding: 10px 16px; }
+.campaign-preview-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px; gap: 8px; }
+@media(max-width:640px) {
+  .depot-brand .brand-art { width: min(100%, 112px); }
+  .brand-motto { font-size: 7px; }
+}

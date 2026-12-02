@@ -1,6 +1,8 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import './operations.css';
+import './campaigns.css';
+import StorefrontTheme from '../components/storefront-theme';
 import WebsiteContent from '../components/website-content';
 import {company} from '../lib/company';
 import {publicPages,siteOrigin} from '../lib/seo';
@@ -19,5 +21,5 @@ export const metadata:Metadata = {
 };
 
 export default function Layout({children}:{children:React.ReactNode}) {
-  return <html lang="en-JM"><body>{children}<WebsiteContent/></body></html>;
+  return <html lang="en-JM"><body>{children}<WebsiteContent/><StorefrontTheme/></body></html>;
 }

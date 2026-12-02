@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useState,type ReactNode} from 'react';
 import Link,{useLinkStatus} from 'next/link';
 import {useRouter,useSearchParams,useSelectedLayoutSegment} from 'next/navigation';
-import {Bell,Box,ClipboardList,Eye,Globe2,LayoutDashboard,LogOut,Mail,Menu,ShieldCheck,Workflow,BarChart3,X} from 'lucide-react';
+import {Bell,Box,ClipboardList,Eye,Globe2,LayoutDashboard,LogOut,Mail,Menu,ShieldCheck,Workflow,BarChart3,Tag,Palette,X} from 'lucide-react';
 import Auth,{authFragment,getSession} from '../../components/auth';
 import {Brand} from '../../components/ui';
 import {canPreviewStaffRoles,ops,roles,staffRoles,type Permission,type Profile,type StaffRole} from '../../lib/ops-client';
@@ -12,6 +12,7 @@ import Supervisor from './supervisor';
 import Automations from './automations';
 import Reports from './reports';
 import Editor from './editor';
+import {Promotions,Themes} from './campaigns';
 import Dashboard from './dashboard';
 import {PortalContext,useOps} from './portal-context';
 import {previewProfile,previewRequest} from './role-preview';
@@ -24,6 +25,8 @@ const sections=[
   {path:'reports',title:'Operations reports',icon:BarChart3,scopes:['reports','dispatch']},
   {path:'enquiries',title:'Enquiries',icon:Mail,scopes:['leads']},
   {path:'products',title:'Products',icon:Box,scopes:['catalog']},
+  {path:'promotions',title:'Promotions',icon:Tag,scopes:['website']},
+  {path:'themes',title:'Themes',icon:Palette,scopes:['website']},
   {path:'website',title:'Website editor',icon:Globe2,scopes:['website']},
   {path:'access',title:'Staff permissions',icon:ShieldCheck,scopes:['access']},
 ] as const;
@@ -38,6 +41,8 @@ const taglines:Record<string,string>={
   reports:'Review delivery activity and export references for the existing accounting workflow.',
   enquiries:'Manage general enquiries and bulk quote requests from the public website.',
   products:'Build the private catalogue and choose which products appear on the public site.',
+  promotions:'Schedule sales, set discounts and choose the products to feature.',
+  themes:'Preview and apply seasonal designs to the public website.',
   website:'Edit the public site using a live preview and publish when the draft is ready.',
   access:'Set up staff accounts and choose what each person can access.',
 };
@@ -140,6 +145,8 @@ export default function Admin({children}:{children:ReactNode}) {
           {current&&section==='dispatch'&&<Supervisor/>}
           {current&&section==='enquiries'&&<Enquiries/>}
           {current&&section==='products'&&<Products/>}
+          {current&&section==='promotions'&&<Promotions/>}
+          {current&&section==='themes'&&<Themes/>}
           {current&&section==='website'&&<Editor/>}
           {current&&section==='access'&&<StaffAccess/>}
           {children}

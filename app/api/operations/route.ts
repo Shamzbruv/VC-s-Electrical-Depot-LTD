@@ -1,3 +1,5 @@
+import {catalog} from '../../../lib/catalog';
+import {campaignRoutes,findTheme,validatePromotion} from '../../../lib/campaigns';
 import {boundedJson,missingRpc,response,sameOrigin,supabase} from '../../../lib/operations-server';
 import {normalizeProfile} from '../../../lib/staff-access';
 import {deliveryEmail} from '../../../supabase/functions/_shared/delivery-email';
@@ -22,6 +24,27 @@ export async function POST(req:Request) {
   try{
     const {action,area,input={}}=await boundedJson(req);
     if(typeof area!=='string'||area.length>40||!['read','write'].includes(action))return response({error:'Invalid workspace request.'},400);
+    if(area==='storefront_products'&&action==='read'){
+      const profile=normalizeProfile(await supabase<Parameters<typeof normalizeProfile>[0]>('/rest/v1/rpc/vcs_read',{token,body:{p_area:'profile',p:{}}}));
+      if(!profile.permissions?.includes('website'))throw Error('Website permission required.');
+      return response((await catalog()).map(({id,name,sku})=>({id,name,sku})));
+    }
+    if(area==='campaign_save'&&action==='write'){
+      const {kind,revision,publish}=input;
+      if((kind!=='promotion'&&kind!=='theme')||!Number.isSafeInteger(revision)||revision<0||typeof publish!=='boolean'){
+        return response({error:'Invalid campaign request.'},400);
+      }
+      const campaign=kind==='promotion'?{promotion:validatePromotion(input.value,publish)}:{theme:findTheme(input.value)?.id};
+      if('theme' in campaign&&!campaign.theme)return response({error:'Choose a listed theme.'},400);
+      if(publish&&campaign.promotion?.enabled){
+        const ids=new Set((await catalog()).map(product=>product.id));
+        if(campaign.promotion.productIds.some(id=>!ids.has(id)))return response({error:'Remove any unavailable products before publishing.'},400);
+      }
+      return response(await supabase('/rest/v1/rpc/vcs_write',{token,body:{
+        p_action:publish?'website_publish':'website_save',
+        p:{route:campaignRoutes[kind as keyof typeof campaignRoutes],revision,edits:campaign},
+      }}));
+    }
     if(action==='read'&&area==='profile'){
       const profile=await supabase<Parameters<typeof normalizeProfile>[0]>('/rest/v1/rpc/vcs_read',{token,body:{p_area:'profile',p:{}}});
       return response(normalizeProfile(profile));

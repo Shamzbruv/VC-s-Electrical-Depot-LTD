@@ -1,3 +1,5 @@
+import SalePromotion from '../../components/sale-promotion';
+import {currentPromotion} from '../../lib/campaigns-server';
 import {Header,Footer} from '../../components/ui';
 import {catalog} from '../../lib/catalog';
 import {brandedMetadata,pageMetadata,publicPages} from '../../lib/seo';
@@ -10,6 +12,6 @@ export async function generateMetadata({searchParams}:ShopParams) {
   return q||category ? pageMetadata(publicPages.products,{index:false}) : brandedMetadata('products');
 }
 export default async function Page({searchParams}:ShopParams) {
-  const [products,{q,category}]=await Promise.all([catalog(),searchParams]);
-  return <><Header/><Shop products={products} initialSearch={typeof q==='string'?q:''} initialCategory={typeof category==='string'?category:''}/><Footer/></>;
+  const [products,{q,category},sale]=await Promise.all([catalog(),searchParams,currentPromotion()]);
+  return <><Header/><SalePromotion sale={sale} products={products}/><Shop products={products} initialSearch={typeof q==='string'?q:''} initialCategory={typeof category==='string'?category:''}/><Footer/></>;
 }
