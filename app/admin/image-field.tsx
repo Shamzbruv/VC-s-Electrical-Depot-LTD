@@ -63,7 +63,7 @@ async function prepareImage(file:File) {
 
 type Library={items:MediaItem[];more:boolean;limit:number};
 
-export function ImageField({name,initial='',required=false,onBusy}:{name?:string;initial?:string;required?:boolean;onBusy?:(busy:boolean)=>void}) {
+export function ImageField({name,initial='',required=false,onBusy,onChange}:{name?:string;initial?:string;required?:boolean;onBusy?:(busy:boolean)=>void;onChange?:(src:string)=>void}) {
   const {preview}=useOps();
   const [src,setSrc]=useState(initial);
   const [busy,setBusy]=useState(false);
@@ -93,11 +93,12 @@ export function ImageField({name,initial='',required=false,onBusy}:{name?:string
 
   function choose(item:MediaItem) {
     setSrc(item.src);
+    onChange?.(item.src);
     setOpen(false);
   }
 
   return <div className="ops-image-field">
-    {name&&<Field title="Image URL"><input name={name} maxLength={1000} value={src} onChange={e=>setSrc(e.target.value)} required={required} placeholder="https://… or upload a photo"/></Field>}
+    {name&&<Field title="Image URL"><input name={name} maxLength={1000} value={src} onChange={e=>{setSrc(e.target.value);onChange?.(e.target.value);}} required={required} placeholder="https://… or upload a photo"/></Field>}
     {thumbnails[src]&&<img className="ops-image-thumb" src={thumbnails[src]} alt="Selected image"/>}
     <div className="ops-media-actions">
       <label className="ops-media-upload">

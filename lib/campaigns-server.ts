@@ -1,3 +1,5 @@
+import {catalog} from './catalog';
+import {emptyPopupSettings,validatePopupSettings,type StorefrontCampaigns} from './popups';
 import {campaignRoutes,findTheme,promotionStatus,validatePromotion} from './campaigns';
 import {supabase} from './operations-server';
 
@@ -25,4 +27,16 @@ export async function currentTheme() {
   } catch {
     return 'classic';
   }
+}
+
+export async function currentStorefrontCampaigns():Promise<StorefrontCampaigns> {
+  const [sale,settings]=await Promise.all([
+    currentPromotion(),
+    publishedCampaign(campaignRoutes.popups).then(record=>validatePopupSettings(record?.popups,true)).catch(()=>emptyPopupSettings),
+  ]);
+  const visibleSale=sale&&(await catalog()).some(product=>sale.productIds.includes(product.id));
+  return {
+    sale:visibleSale&&sale?{title:sale.name}:null,
+    popups:{...settings,popups:settings.popups.filter(popup=>popup.enabled)},
+  };
 }

@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {Brand} from '../../components/ui';
+import SalePromotion,{type SaleProduct} from '../../components/sale-promotion';
 import {
   campaignRoutes,emptyPromotion,findTheme,promotionStatus,saleTypes,themes,validatePromotion,
   type CampaignRecord,type Promotion,type ThemeId,
@@ -9,7 +10,7 @@ import {
 import {useOps} from './portal-context';
 import {Feedback,Field,Panel,useAction,useWorkspace} from './workspace';
 
-type PublicProduct={id:string;name:string;sku:string};
+type PublicProduct=SaleProduct;
 
 function readPromotion(value:unknown) {
   try {return validatePromotion(value);} catch {return emptyPromotion;}
@@ -18,15 +19,16 @@ function readPromotion(value:unknown) {
 export function Promotions() {
   const record=useWorkspace<CampaignRecord>('website',{route:campaignRoutes.promotion});
   const items=useWorkspace<PublicProduct[]>('storefront_products');
+  const theme=useWorkspace<CampaignRecord>('website',{route:campaignRoutes.theme});
   return <>
     <Feedback message={record.error||items.error} failed/>
     {record.data&&items.data
-      ? <PromotionForm record={record.data} products={items.data} reload={record.reload}/>
+      ? <PromotionForm record={record.data} products={items.data} reload={record.reload} theme={findTheme(theme.data?.published.theme)?.id||'classic'}/>
       : !record.error&&!items.error&&<p role="status">Loading sale settings…</p>}
   </>;
 }
 
-function PromotionForm({record,products,reload}:{record:CampaignRecord;products:PublicProduct[];reload:()=>Promise<CampaignRecord>}) {
+function PromotionForm({record,products,reload,theme}:{record:CampaignRecord;products:PublicProduct[];reload:()=>Promise<CampaignRecord>;theme:ThemeId}) {
   const {preview}=useOps();
   const action=useAction();
   const deletion=useAction();
@@ -72,7 +74,7 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
   return <>
     <Panel title="Current website sale" note="The website shows one promotion at a time. Products appear on the homepage and in the catalogue, with a link to request a sale quote.">
       <div className="ops-actions"><strong>{promotionStatus(published)}</strong>
-        {published.name&&<span>{published.name} · {published.discount}% off · {published.starts} to {published.ends}</span>}
+        {published.name&&<span>{published.name}{published.discount>0?' · '+published.discount+'% off':''} · {published.starts} to {published.ends}</span>}
         <a href="/#current-sale" target="_blank" rel="noreferrer">View homepage</a>
         {hasPromotion&&<button type="button" className="ops-danger" disabled={preview||busy||confirmDeletion} onClick={()=>{setConfirm(false);setConfirmDeletion(true);}}>Delete promotion</button>}
       </div>
@@ -87,7 +89,7 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
       <Feedback message={deletion.message} failed={deletion.failed}/>
       <p className="ops-muted">Dates use Jamaica time. The sale starts at midnight on the first day and stays visible through the end of the last day.</p>
     </Panel>
-    <Panel title="Edit your promotion" note="Choose a sale type, enter the percentage off, set dates and tick the eligible products. Save a draft to return later, or review and publish when ready.">
+    <Panel title="Edit your promotion" note="Choose a sale type, set dates and tick the eligible products. Add a percentage only if you want to advertise one. Save a draft to return later, or review and publish when ready.">
       {preview&&<p className="ops-muted">Exit role preview to save or publish changes.</p>}
       <form onSubmit={event=>{event.preventDefault();if(preview||busy||confirmDeletion)return;setMessage('');try{validatePromotion(sale,true);setConfirm(true);}catch(error){setMessage((error as Error).message);}}}>
         <div className="ops-fields">
@@ -96,7 +98,7 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
             setSale({...sale,type,name:!sale.name||sale.name===sale.type?type:sale.name});setConfirm(false);setSaved('');
           }}>{saleTypes.map(type=><option key={type}>{type}</option>)}</select></Field>
           <Field title="Public title"><input maxLength={90} value={sale.name} onChange={e=>update('name',e.target.value)} placeholder="Christmas Sale"/></Field>
-          <Field title="Percentage off"><input type="number" step="0.01" min="0" max="100" value={sale.discount||''} onChange={e=>update('discount',Number(e.target.value))} placeholder="Enter discount"/></Field>
+          <Field title="Percentage off (optional)"><input type="number" step="0.01" min="0" max="100" value={sale.discount||''} onChange={e=>update('discount',Number(e.target.value))} placeholder="Leave blank for an offer without a percentage"/></Field>
           <Field title="First sale day"><input type="date" value={sale.starts} onChange={e=>update('starts',e.target.value)}/></Field>
           <Field title="Last sale day"><input type="date" min={sale.starts||undefined} value={sale.ends} onChange={e=>update('ends',e.target.value)}/></Field>
           <label className="campaign-toggle"><input type="checkbox" checked={sale.enabled} onChange={e=>update('enabled',e.target.checked)}/> Enable this promotion when published</label>
@@ -116,11 +118,14 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
           <button type="submit" className="ops-primary" disabled={preview||busy||confirmDeletion}>Review and publish</button>
         </div>
         {confirm&&<div className="campaign-review">
-          <strong>{sale.enabled?sale.name+' · '+sale.discount+'% off': 'Turn off the website promotion'}</strong>
+          <strong>{sale.enabled?(sale.name+(sale.discount>0?' · '+sale.discount+'% off':'')): 'Turn off the website promotion'}</strong>
           {sale.enabled&&<p>{selected.length} public products · {sale.starts} to {sale.ends} · {promotionStatus(sale)}</p>}
           <div className="ops-actions"><button type="button" className="ops-primary" disabled={busy||confirmDeletion} onClick={()=>void save(sale,true)}>Confirm publish</button><button type="button" onClick={()=>setConfirm(false)}>Back to editing</button></div>
         </div>}
       </form>
+    </Panel>
+    <Panel title="Homepage promotion preview" note="This updates as you edit. The preview stays private until you publish.">
+      <div data-store-theme={theme}><SalePromotion sale={sale} products={products} preview/></div>
     </Panel>
   </>;
 }

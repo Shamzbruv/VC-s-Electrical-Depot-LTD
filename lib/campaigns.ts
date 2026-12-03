@@ -1,6 +1,7 @@
 export const campaignRoutes = {
   promotion: '/info/storefront-promotion',
   theme: '/info/storefront-theme',
+  popups: '/info/storefront-popups',
 } as const;
 
 export const saleTypes = ['Christmas Sale','New Year Sale','Easter Sale','Summer Sale','Independence Sale','Black Friday','Clearance','Special Offer'] as const;
@@ -32,7 +33,7 @@ export function jamaicaDay(now=new Date()) {
   return ['year','month','day'].map(key=>parts.find(part=>part.type===key)?.value).join('-');
 }
 
-function validDate(value:string) {
+export function validDate(value:string) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
   const day=new Date(value+'T00:00:00Z');
   return !Number.isNaN(+day)&&day.toISOString().slice(0,10)===value;
@@ -40,16 +41,17 @@ function validDate(value:string) {
 
 export function validatePromotion(value:unknown,publishing=false):Promotion {
   const raw=value && typeof value==='object' ? value as Partial<Promotion> : {};
-  const {enabled,name,type,discount,starts,ends,details,productIds}=raw;
+  const {enabled,name,type,starts,ends,details,productIds}=raw;
+  const discount=raw.discount??0;
   if(typeof enabled!=='boolean'||typeof name!=='string'||name.length>90||!type||!saleTypes.includes(type)||
       typeof discount!=='number'||!Number.isFinite(discount)||discount<0||discount>100||
       typeof starts!=='string'||typeof ends!=='string'||(starts!==''&&!validDate(starts))||
       (ends!==''&&!validDate(ends))||(starts&&ends&&starts>ends)||typeof details!=='string'||details.length>600||
       !Array.isArray(productIds)||productIds.length>60||!productIds.every(id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id))) {
-    throw Error('Check the sale details. Use a percentage from 0 to 100 and an end date on or after the start date.');
+    throw Error('Check the sale details. Leave the percentage blank or enter up to 100%, and use an end date on or after the start date.');
   }
-  if(publishing&&enabled&&(!name.trim()||discount<=0||!starts||!ends||!productIds.length)){
-    throw Error('To publish an active sale, enter a title, a discount above 0%, both dates and at least one public product.');
+  if(publishing&&enabled&&(!name.trim()||!starts||!ends||!productIds.length)){
+    throw Error('To publish an active sale, enter a title, both dates and at least one public product.');
   }
   return {enabled,name:name.trim(),type,discount,starts,ends,details:details.trim(),productIds:[...new Set(productIds)]};
 }

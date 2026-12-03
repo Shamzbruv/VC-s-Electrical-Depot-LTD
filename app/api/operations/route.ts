@@ -1,3 +1,5 @@
+import {validatePopupSettings} from '../../../lib/popups';
+import {managedImage} from '../../../lib/media';
 import {catalog} from '../../../lib/catalog';
 import {campaignRoutes,findTheme,validatePromotion} from '../../../lib/campaigns';
 import {boundedJson,missingRpc,response,sameOrigin,supabase} from '../../../lib/operations-server';
@@ -27,7 +29,7 @@ export async function POST(req:Request) {
     if(area==='storefront_products'&&action==='read'){
       const profile=normalizeProfile(await supabase<Parameters<typeof normalizeProfile>[0]>('/rest/v1/rpc/vcs_read',{token,body:{p_area:'profile',p:{}}}));
       if(!profile.permissions?.includes('website'))throw Error('Website permission required.');
-      return response((await catalog()).map(({id,name,sku})=>({id,name,sku})));
+      return response((await catalog()).map(({id,name,sku,slug,image})=>({id,name,sku,slug,image})));
     }
     if(area==='campaign_delete'&&action==='write'){
       const {revision}=input;
@@ -41,8 +43,23 @@ export async function POST(req:Request) {
     }
     if(area==='campaign_save'&&action==='write'){
       const {kind,revision,publish}=input;
-      if((kind!=='promotion'&&kind!=='theme')||!Number.isSafeInteger(revision)||revision<0||typeof publish!=='boolean'){
+      if((kind!=='promotion'&&kind!=='theme'&&kind!=='popups')||!Number.isSafeInteger(revision)||revision<0||typeof publish!=='boolean'){
         return response({error:'Invalid campaign request.'},400);
+      }
+      if(kind==='popups'){
+        const popups=validatePopupSettings(input.value,publish);
+        const mediaRefs:Record<string,{src:string}>={};
+        // Existing storage rules grant read access to media referenced by published website records.
+        for(const popup of popups.popups){
+          if(!popup.enabled)continue;
+          for(const slide of popup.slides){
+            if(slide.kind==='image'&&managedImage(slide.src))mediaRefs['popup-media-'+Object.keys(mediaRefs).length]={src:slide.src};
+          }
+        }
+        return response(await supabase('/rest/v1/rpc/vcs_write',{token,body:{
+          p_action:publish?'website_publish':'website_save',
+          p:{route:campaignRoutes.popups,revision,edits:{popups,...mediaRefs}},
+        }}));
       }
       const campaign=kind==='promotion'?{promotion:validatePromotion(input.value,publish)}:{theme:findTheme(input.value)?.id};
       if('theme' in campaign&&!campaign.theme)return response({error:'Choose a listed theme.'},400);
