@@ -1,5 +1,5 @@
 import {validatePopupSettings} from '../../../lib/popups';
-import {managedImage} from '../../../lib/media';
+import {managedMediaKind} from '../../../lib/media';
 import {catalog} from '../../../lib/catalog';
 import {campaignRoutes,findTheme,validatePromotion} from '../../../lib/campaigns';
 import {boundedJson,missingRpc,response,sameOrigin,supabase} from '../../../lib/operations-server';
@@ -53,7 +53,7 @@ export async function POST(req:Request) {
         for(const popup of popups.popups){
           if(!popup.enabled)continue;
           for(const slide of popup.slides){
-            if(slide.kind==='image'&&managedImage(slide.src))mediaRefs['popup-media-'+Object.keys(mediaRefs).length]={src:slide.src};
+            if(managedMediaKind(slide.src)===slide.kind)mediaRefs['popup-media-'+Object.keys(mediaRefs).length]={src:slide.src};
           }
         }
         return response(await supabase('/rest/v1/rpc/vcs_write',{token,body:{
