@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useRef,useState} from 'react';
+import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {ChevronLeft,ChevronRight,X} from 'lucide-react';
 import {popupUrl,type StorefrontPopup} from '../lib/popups';
 
@@ -15,6 +15,9 @@ export function PopupCard({popup,titleId,preview=false,photos={}}:{
   const video=useRef<HTMLVideoElement>(null);
   const at=Math.min(index,Math.max(0,slides.length-1));
   const slide=slides[at];
+  const image=slide?.kind==='image'?photos[slide.src]||slide.src:undefined;
+  const unavailable=failedSlide===slide?.id;
+  const hasAction=popup.buttonText&&popupUrl(popup.buttonHref,'link');
 
   useEffect(()=>{
     const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,41 +39,56 @@ export function PopupCard({popup,titleId,preview=false,photos={}}:{
     setIndex((at+step+slides.length)%slides.length);
     setFailedSlide('');
   }
-  return <div className="store-popup-card">
-    <div className="store-popup-copy">
-      <h2 id={titleId}>{popup.title||'Your pop-up title'}</h2>
-      {popup.message&&<p>{popup.message}</p>}
-    </div>
-    {slide&&<div className="store-popup-gallery" aria-label="Pop-up media" onKeyDown={event=>{
-      if(slides.length<2||event.target instanceof HTMLVideoElement)return;
-      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
-        event.preventDefault();
-        go(event.key==='ArrowLeft'?-1:1);
-      }
-    }}>
-      <div className="store-popup-media" onTouchStart={event=>{
+  return <div className="store-popup-card" data-has-media={!!slide} onKeyDown={event=>{
+    if(slides.length<2||event.target instanceof HTMLVideoElement)return;
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+      event.preventDefault();
+      go(event.key==='ArrowLeft'?-1:1);
+    }
+  }}>
+    {slide&&<div className="store-popup-media" aria-label="Pop-up media" data-media-kind={slide.kind}
+      style={image&&!unavailable?{'--popup-art':`url(${JSON.stringify(image)})`} as CSSProperties:undefined}
+      onTouchStart={event=>{
         touchX.current=slide.kind==='image'?event.touches[0]?.clientX??null:null;
       }} onTouchEnd={event=>{
         const from=touchX.current;
         touchX.current=null;
         const to=event.changedTouches[0]?.clientX;
         if(slides.length>1&&from!==null&&to!==undefined&&Math.abs(from-to)>45)go(from>to?1:-1);
-      }}>
-        {failedSlide===slide.id?<p role="status">This slide could not load.</p>:slide.kind==='image'
-          ?<img key={slide.id} src={photos[slide.src]||slide.src} alt={slide.caption||popup.title} onError={()=>setFailedSlide(slide.id)}/>
-          :<video ref={video} key={slide.id} src={slide.src} aria-label={slide.caption||popup.title} controls muted playsInline
-              preload="metadata" onError={()=>setFailedSlide(slide.id)}/>}
+      }} onTouchCancel={()=>{touchX.current=null;}}>
+      {unavailable?<p role="status">This slide could not load.</p>:image
+        ?<img key={slide.id} src={image} alt={slide.caption||popup.title} onError={()=>setFailedSlide(slide.id)}/>
+        :<video ref={video} key={slide.id} src={slide.src} aria-label={slide.caption||popup.title} controls muted playsInline
+            preload="metadata" onError={()=>setFailedSlide(slide.id)}/>}
+    </div>}
+    <div className="store-popup-panel">
+      <div className="store-popup-copy">
+        <div className="store-popup-brand">
+          <img src="/brand/logo-mark.webp" width="36" height="36" alt=""/>
+          <span>VC’s Electrical Depot</span>
+        </div>
+        <h2 id={titleId}>{popup.title||'Your pop-up title'}</h2>
+        {popup.message&&<p>{popup.message}</p>}
+        {hasAction&&(preview
+          ?<span className="store-popup-action">{popup.buttonText}</span>
+          :<a className="store-popup-action" href={popup.buttonHref}>{popup.buttonText}</a>)}
       </div>
-      {slide.caption&&<p className="store-popup-caption">{slide.caption}</p>}
-      {slides.length>1&&<div className="store-popup-controls">
-        <button type="button" onClick={()=>go(-1)} aria-label="Previous slide"><ChevronLeft size={18}/></button>
-        <span aria-live="polite">{at+1} / {slides.length}</span>
-        <button type="button" onClick={()=>go(1)} aria-label="Next slide"><ChevronRight size={18}/></button>
+      {(slide?.caption||slides.length>1)&&<div className="store-popup-footer">
+        {slide?.caption&&<p className="store-popup-caption">{slide.caption}</p>}
+        {slides.length>1&&<>
+          <div className="store-popup-progress" aria-hidden="true">
+            {slides.map((item,position)=><span key={item.id} data-current={position===at}/>)}
+          </div>
+          <div className="store-popup-controls">
+            <span aria-live="polite" aria-atomic="true">{at+1} of {slides.length}</span>
+            <div>
+              <button type="button" onClick={()=>go(-1)} aria-label="Previous slide"><ChevronLeft size={19}/></button>
+              <button type="button" onClick={()=>go(1)} aria-label="Next slide"><ChevronRight size={19}/></button>
+            </div>
+          </div>
+        </>}
       </div>}
-    </div>}
-    {popup.buttonText&&popupUrl(popup.buttonHref,'link')&&<div className="store-popup-action">
-      {preview?<span className="button amber">{popup.buttonText}</span>:<a className="button amber" href={popup.buttonHref}>{popup.buttonText}</a>}
-    </div>}
+    </div>
   </div>;
 }
 
@@ -84,7 +102,7 @@ export function PopupDialog({popup,onClose}:{popup:StorefrontPopup;onClose:()=>v
     return ()=>{if(element.open)element.close();};
   },[]);
   const dismiss=()=>{dialog.current?.close();onClose();};
-  return <dialog ref={dialog} className="store-popup-dialog" aria-labelledby={titleId} onCancel={event=>{
+  return <dialog ref={dialog} className="store-popup-dialog" data-website-ignore aria-labelledby={titleId} onCancel={event=>{
     event.preventDefault();dismiss();
   }} onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>
     <div className="store-popup-inner">
