@@ -39,6 +39,24 @@ const guide:Record<string,[string,string[]]>={
     'For a CSV import, use a header row with name, sku and category. You may add slug, description, image and unit. Review the displayed row count before importing.',
     'Search for an item and choose Make public or Make private. To update the entire catalogue, use Make all public or Make all private and confirm. Sample listings stay private until you save real product details in their place.',
   ]],
+  '/admin/popups':['Setting up website pop-ups',[
+    'Select Add pop-up or choose an existing one. Write the public title and add a message, media, or both. To add a button, enter its label and the page it should open.',
+    'Choose where the pop-up can appear and how long a visitor must browse before seeing it. A delay of 20 means at least 20 seconds in the same tab. Time in a hidden tab does not count.',
+    'Use the repeat wait to control when this specific pop-up can appear again in the same browser. Use the display rules at the top to set the gap and total limit across all pop-ups.',
+    'Tick Enable when published and choose dates if you want the pop-up to run for a limited time. Review the artwork and slide order in Visitor preview.',
+    'Save draft to keep working privately. Select Review and publish, then Confirm publish to apply changes to the website. To take a pop-up down and keep it for later, untick Enable when published and publish again.',
+  ]],
+  '/admin/promotions':['Creating a website promotion',[
+    'Choose a sale type and enter the heading customers should see. Add a percentage only if you want to advertise a specific discount. You can leave it blank to feature offers with a sale quote button.',
+    'Set the first and last days in Jamaica time. Select the products to feature. Only products marked public in Products can appear in the sale.',
+    'Check the homepage preview, tick Enable this promotion when published, then choose Review and publish and confirm. The sale appears on the homepage and catalogue during the selected dates.',
+    'To keep a promotion for later, untick Enable this promotion when published and publish again. To remove its saved settings and its listing from the website, select Delete promotion and confirm.',
+  ]],
+  '/admin/themes':['Changing the storefront theme',[
+    'Choose a theme to preview its colours and branding. The currently live theme is listed above the choices.',
+    'Select Apply to change the public website immediately. Choose Classic and apply it to restore the regular site colours.',
+    'Use Promotions to feature sale products and Pop-ups to show a visitor message. You can manage both independently of the theme.',
+  ]],
   '/admin/website':['Editing and publishing a page',[
     'Choose a page and desktop or mobile preview. Click a highlighted heading, paragraph, image or link in the preview to open its settings.',
     'For an image, upload a JPEG, PNG or WebP from your device, reuse a photo from the media library, or enter an image URL. Click Apply in preview to review the change. Use Restore original to remove a change. Edit shared header and footer content from Home.',

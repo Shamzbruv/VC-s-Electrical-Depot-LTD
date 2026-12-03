@@ -87,7 +87,6 @@ function PromotionForm({record,products,reload,theme}:{record:CampaignRecord;pro
         </div>
       </div>}
       <Feedback message={deletion.message} failed={deletion.failed}/>
-      <p className="ops-muted">Dates use Jamaica time. The sale starts at midnight on the first day and stays visible through the end of the last day.</p>
     </Panel>
     <Panel title="Edit your promotion" note="Choose a sale type, set dates and tick the eligible products. Add a percentage only if you want to advertise one. Save a draft to return later, or review and publish when ready.">
       {preview&&<p className="ops-muted">Exit role preview to save or publish changes.</p>}
@@ -98,14 +97,15 @@ function PromotionForm({record,products,reload,theme}:{record:CampaignRecord;pro
             setSale({...sale,type,name:!sale.name||sale.name===sale.type?type:sale.name});setConfirm(false);setSaved('');
           }}>{saleTypes.map(type=><option key={type}>{type}</option>)}</select></Field>
           <Field title="Public title"><input maxLength={90} value={sale.name} onChange={e=>update('name',e.target.value)} placeholder="Christmas Sale"/></Field>
-          <Field title="Percentage off (optional)"><input type="number" step="0.01" min="0" max="100" value={sale.discount||''} onChange={e=>update('discount',Number(e.target.value))} placeholder="Leave blank for an offer without a percentage"/></Field>
-          <Field title="First sale day"><input type="date" value={sale.starts} onChange={e=>update('starts',e.target.value)}/></Field>
-          <Field title="Last sale day"><input type="date" min={sale.starts||undefined} value={sale.ends} onChange={e=>update('ends',e.target.value)}/></Field>
+          <Field title="Percentage off (optional)" hint="Enter 20 to display 20% off. Leave blank to label the products On sale and let customers request a quote."><input type="number" step="0.01" min="0" max="100" value={sale.discount||''} onChange={e=>update('discount',Number(e.target.value))} placeholder="Leave blank for an offer without a percentage"/></Field>
+          <Field title="First sale day" hint="The promotion starts at midnight in Jamaica on this day."><input type="date" value={sale.starts} onChange={e=>update('starts',e.target.value)}/></Field>
+          <Field title="Last sale day" hint="This date is included. The sale ends at the end of the day in Jamaica."><input type="date" min={sale.starts||undefined} value={sale.ends} onChange={e=>update('ends',e.target.value)}/></Field>
           <label className="campaign-toggle"><input type="checkbox" checked={sale.enabled} onChange={e=>update('enabled',e.target.checked)}/> Enable this promotion when published</label>
         </div>
         <Field title="Offer details and exclusions"><textarea maxLength={600} value={sale.details} onChange={e=>update('details',e.target.value)} placeholder="Add any quantity requirements, exclusions or stock limitations."/></Field>
         <fieldset className="campaign-products">
           <legend>Sale products ({selected.length} selected)</legend>
+          <p className="ops-muted">Tick the products to feature. Manage which products are public in the Products workspace.</p>
           <Field title="Find a public product"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or SKU"/></Field>
           {selected.length>0&&<div className="campaign-chips" aria-label="Selected products">{selected.map(product=><button type="button" key={product.id} onClick={()=>update('productIds',sale.productIds.filter(id=>id!==product.id))} aria-label={'Remove '+product.name}>{product.name} ×</button>)}</div>}
           {unavailable.length>0&&<p><button type="button" onClick={()=>update('productIds',sale.productIds.filter(id=>publicIds.has(id)))}>Remove {unavailable.length} unavailable product(s)</button></p>}

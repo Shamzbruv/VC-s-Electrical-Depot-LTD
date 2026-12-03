@@ -31,6 +31,8 @@
 .ops-shell :focus-visible,.page-help :focus-visible{outline:3px solid #e5a912;outline-offset:3px}
 .ops-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:15px}
 .ops-field{display:grid;gap:6px;margin:0 0 14px;min-width:0;color:var(--ops-ink);font-size:14px;font-weight:650}
+.ops-field-with-hint{align-content:start}
+.ops-field-hint{color:var(--ops-muted);font-size:.875rem;font-weight:400;line-height:1.45}
 .ops-field input,.ops-field select,.ops-field textarea{width:100%;min-height:43px;min-width:0;padding:9px 10px;border:1px solid #cbd7e7;border-radius:8px;background:#fff;color:var(--ops-ink);font:inherit;font-weight:400}
 .ops-field textarea{resize:vertical}
 .ops-check{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin:12px 0;line-height:1.4}

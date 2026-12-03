@@ -1,6 +1,6 @@
 'use client';
 
-import {useCallback,useEffect,useState,type ReactNode} from 'react';
+import {cloneElement,isValidElement,useCallback,useEffect,useId,useState,type ReactNode} from 'react';
 import {useOps} from './portal-context';
 
 export function today() {
@@ -62,8 +62,19 @@ export function Feedback({message,failed=false}:{message?:string;failed?:boolean
 export function Panel({title,note,children}:{title:string;note?:string;children:ReactNode}) {
   return <section className="ops-panel"><h2>{title}</h2>{note&&<p className="ops-muted">{note}</p>}{children}</section>;
 }
-export function Field({title,children}:{title:string;children:ReactNode}) {
-  return <label className="ops-field"><span>{title}</span>{children}</label>;
+export function Field({title,hint,children}:{title:string;hint?:string;children:ReactNode}) {
+  const id=useId();
+  if(!hint||!isValidElement<{id?:string;'aria-describedby'?:string}>(children)){
+    return <label className="ops-field"><span>{title}</span>{children}</label>;
+  }
+  const inputId=children.props.id||id;
+  const hintId=id+'-hint';
+  const description=[children.props['aria-describedby'],hintId].filter(Boolean).join(' ');
+  return <div className="ops-field ops-field-with-hint">
+    <label htmlFor={inputId}>{title}</label>
+    {cloneElement(children,{id:inputId,'aria-describedby':description})}
+    <small className="ops-field-hint" id={hintId}>{hint}</small>
+  </div>;
 }
 export function Stat({label,value,tone=''}:{label:string;value:ReactNode;tone?:string}) {
   return <div className={'ops-stat '+tone}><span>{label}</span><strong>{value}</strong></div>;
