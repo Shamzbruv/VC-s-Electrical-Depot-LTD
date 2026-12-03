@@ -9,7 +9,7 @@ function customerDescription(description:string) {
 
 export async function catalog({strict=false}:{strict?:boolean}={}):Promise<Product[]> {
   try {
-    const response=await fetch(SB_URL+'/rest/v1/products?select=id,name,slug,sku,category,description,image,unit,specs,status,updated_at&status=eq.published&sample=eq.false&order=name',{
+    const response=await fetch(SB_URL+'/rest/v1/products?select=id,name,slug,sku,category,description,image,unit,specs,status&status=eq.published&sample=eq.false&order=name',{
       signal:AbortSignal.timeout(5000),headers:{apikey:secret('SUPABASE_ANON_KEY')},cache:'no-store',
     });
     if(!response.ok)throw Error('The catalogue is temporarily unavailable.');
