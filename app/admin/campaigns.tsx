@@ -29,6 +29,7 @@ export function Promotions() {
 function PromotionForm({record,products,reload}:{record:CampaignRecord;products:PublicProduct[];reload:()=>Promise<CampaignRecord>}) {
   const {preview}=useOps();
   const action=useAction();
+  const deletion=useAction();
   const [sale,setSale]=useState(()=>readPromotion(record.draft.promotion));
   const [search,setSearch]=useState('');
   const [message,setMessage]=useState('');
@@ -36,21 +37,35 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
   const [revision,setRevision]=useState(record.revision);
   const [published,setPublished]=useState(()=>readPromotion(record.published.promotion));
   const [confirm,setConfirm]=useState(false);
+  const [confirmDeletion,setConfirmDeletion]=useState(false);
+  const hasPromotion=record.draft.promotion!=null||record.published.promotion!=null;
+  const busy=action.busy||deletion.busy;
   const publicIds=new Set(products.map(product=>product.id));
   const unavailable=sale.productIds.filter(id=>!publicIds.has(id));
   const selected=products.filter(product=>sale.productIds.includes(product.id));
   const matches=products.filter(product=>(product.name+' '+product.sku).toLowerCase().includes(search.trim().toLowerCase()));
   const update=<K extends keyof Promotion>(key:K,value:Promotion[K])=>{setSale({...sale,[key]:value});setConfirm(false);setSaved('');};
+  async function refreshPromotion() {
+    const next=await reload();
+    setRevision(next.revision);
+    setSale(readPromotion(next.draft.promotion));
+    setPublished(readPromotion(next.published.promotion));
+    setConfirm(false);
+  }
+  async function deletePromotion() {
+    setMessage('');setSaved('');
+    await deletion.run('campaign_delete',{revision},async()=>{
+      await refreshPromotion();
+      setSearch('');
+      setConfirmDeletion(false);
+    },'Promotion deleted.');
+  }
   async function save(value:Promotion,publish:boolean) {
     setMessage('');setSaved('');
     try {validatePromotion(value,publish);} catch(error){setMessage((error as Error).message);return;}
     // Refresh the revision in place so the success message and form position survive.
     await action.run('campaign_save',{kind:'promotion',publish,revision,value},async()=>{
-      const next=await reload();
-      setRevision(next.revision);
-      setSale(readPromotion(next.draft.promotion));
-      setPublished(readPromotion(next.published.promotion));
-      setConfirm(false);
+      await refreshPromotion();
       setSaved(publish?'Sale settings published.':'Draft saved.');
     });
   }
@@ -59,12 +74,22 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
       <div className="ops-actions"><strong>{promotionStatus(published)}</strong>
         {published.name&&<span>{published.name} · {published.discount}% off · {published.starts} to {published.ends}</span>}
         <a href="/#current-sale" target="_blank" rel="noreferrer">View homepage</a>
+        {hasPromotion&&<button type="button" className="ops-danger" disabled={preview||busy||confirmDeletion} onClick={()=>{setConfirm(false);setConfirmDeletion(true);}}>Delete promotion</button>}
       </div>
+      {confirmDeletion&&<div className="campaign-review">
+        <strong>Delete this promotion?</strong>
+        <p>This clears the saved draft and removes the promotion from the homepage and catalogue. The selected products stay in the catalogue.</p>
+        <div className="ops-actions">
+          <button type="button" className="ops-danger" disabled={busy} onClick={()=>void deletePromotion()}>{deletion.busy?'Deleting…':'Confirm deletion'}</button>
+          <button type="button" disabled={busy} onClick={()=>setConfirmDeletion(false)}>Cancel</button>
+        </div>
+      </div>}
+      <Feedback message={deletion.message} failed={deletion.failed}/>
       <p className="ops-muted">Dates use Jamaica time. The sale starts at midnight on the first day and stays visible through the end of the last day.</p>
     </Panel>
     <Panel title="Edit your promotion" note="Choose a sale type, enter the percentage off, set dates and tick the eligible products. Save a draft to return later, or review and publish when ready.">
       {preview&&<p className="ops-muted">Exit role preview to save or publish changes.</p>}
-      <form onSubmit={event=>{event.preventDefault();setMessage('');try{validatePromotion(sale,true);setConfirm(true);}catch(error){setMessage((error as Error).message);}}}>
+      <form onSubmit={event=>{event.preventDefault();if(preview||busy||confirmDeletion)return;setMessage('');try{validatePromotion(sale,true);setConfirm(true);}catch(error){setMessage((error as Error).message);}}}>
         <div className="ops-fields">
           <Field title="Sale type"><select value={sale.type} onChange={event=>{
             const type=event.target.value as Promotion['type'];
@@ -87,13 +112,13 @@ function PromotionForm({record,products,reload}:{record:CampaignRecord;products:
         </fieldset>
         <Feedback message={message||(action.failed?action.message:saved)} failed={!!message||action.failed}/>
         <div className="ops-actions">
-          <button type="button" disabled={preview||action.busy} onClick={()=>void save(sale,false)}>Save draft</button>
-          <button type="submit" className="ops-primary" disabled={preview||action.busy}>Review and publish</button>
+          <button type="button" disabled={preview||busy||confirmDeletion} onClick={()=>void save(sale,false)}>Save draft</button>
+          <button type="submit" className="ops-primary" disabled={preview||busy||confirmDeletion}>Review and publish</button>
         </div>
         {confirm&&<div className="campaign-review">
           <strong>{sale.enabled?sale.name+' · '+sale.discount+'% off': 'Turn off the website promotion'}</strong>
           {sale.enabled&&<p>{selected.length} public products · {sale.starts} to {sale.ends} · {promotionStatus(sale)}</p>}
-          <div className="ops-actions"><button type="button" className="ops-primary" disabled={action.busy} onClick={()=>void save(sale,true)}>Confirm publish</button><button type="button" onClick={()=>setConfirm(false)}>Back to editing</button></div>
+          <div className="ops-actions"><button type="button" className="ops-primary" disabled={busy||confirmDeletion} onClick={()=>void save(sale,true)}>Confirm publish</button><button type="button" onClick={()=>setConfirm(false)}>Back to editing</button></div>
         </div>}
       </form>
     </Panel>

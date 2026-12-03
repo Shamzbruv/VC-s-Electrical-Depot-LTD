@@ -29,6 +29,16 @@ export async function POST(req:Request) {
       if(!profile.permissions?.includes('website'))throw Error('Website permission required.');
       return response((await catalog()).map(({id,name,sku})=>({id,name,sku})));
     }
+    if(area==='campaign_delete'&&action==='write'){
+      const {revision}=input;
+      if(!Number.isSafeInteger(revision)||revision<1){
+        return response({error:'Reload the promotion before deleting it.'},400);
+      }
+      // The website publisher checks permission and revision and clears both versions atomically.
+      return response(await supabase('/rest/v1/rpc/vcs_write',{token,body:{
+        p_action:'website_publish',p:{route:campaignRoutes.promotion,revision,edits:{}},
+      }}));
+    }
     if(area==='campaign_save'&&action==='write'){
       const {kind,revision,publish}=input;
       if((kind!=='promotion'&&kind!=='theme')||!Number.isSafeInteger(revision)||revision<0||typeof publish!=='boolean'){

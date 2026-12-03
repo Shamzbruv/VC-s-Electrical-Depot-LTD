@@ -122,3 +122,5 @@ html[data-store-theme]:not([data-store-theme="classic"]) .store-header {
   .depot-brand .brand-art { width: min(100%, 112px); }
   .brand-motto { font-size: 7px; }
 }
+.ops-actions button.ops-danger { border-color: #d6a09f; color: #9a2222; }
+.ops-actions button.ops-danger:hover:not(:disabled) { background: #fff2f2; }
