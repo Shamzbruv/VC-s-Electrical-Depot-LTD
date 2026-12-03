@@ -32,6 +32,7 @@ const guide:Record<string,[string,string[]]>={
   ]],
   '/admin/enquiries':['Handling a customer request',[
     'Read the customer’s message and check whether it is a bulk quotation or general enquiry.',
+    'The Inbox shows customer requests. Open Likely spam to review flagged messages. Close an unsolicited pitch without replying, or return a customer request to the Inbox for review.',
     'Use the displayed email or phone to reply. Choose Reviewing while checking stock or scope, Quoted when you send the quote, or Closed once the request is resolved.',
   ]],
   '/admin/products':['Managing private and public products',[

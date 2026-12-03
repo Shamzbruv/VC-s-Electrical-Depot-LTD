@@ -47,7 +47,6 @@
   color: #f7fcff;
   font: normal var(--particle-size)/1 system-ui,sans-serif;
   text-shadow: 0 0 8px #d8f6ffbf;
-  animation: season-snowfall 4.3s linear var(--particle-delay) both;
   opacity: .88;
 }
 [data-scene="christmas"] .season-particle:empty {
@@ -185,10 +184,37 @@
   background: repeating-linear-gradient(125deg,#ffce31 0 18px,#1e2024 18px 32px);
 }
 @keyframes season-snowfall {
-  from { transform: translate(-12px,-92px); opacity: .35; }
-  35% { transform: translate(8px,-57px); opacity: .93; }
-  75% { transform: translate(-6px,-24px); }
-  to { transform: translate(0); opacity: .88; }
+  0% { transform: translate(-8px,0); opacity: 0; }
+  8% { opacity: .78; }
+  45% { transform: translate(13px,48cqh); }
+  90% { opacity: .78; }
+  100% { transform: translate(-4px,calc(100cqh + 32px)); opacity: 0; }
+}
+.season-motion-toggle {
+  position: absolute;
+  z-index: 3;
+  right: clamp(12px,2.5vw,32px);
+  bottom: 12px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid #c5d7e587;
+  border-radius: 20px;
+  background: #102238ed;
+  color: #fff;
+  cursor: pointer;
+  font: 650 .75rem/1.15 system-ui,sans-serif;
+}
+.season-motion-toggle:hover { background: #243e56; }
+.season-motion-toggle:focus-visible { outline: 2px solid #ffe39d; outline-offset: 3px; }
+.ops-shell .season-motion-toggle { min-height: 36px; padding: 6px 11px; }
+@media(prefers-reduced-motion: no-preference) {
+  .season-scene[data-loop] { container-type: size; }
+  .season-scene[data-loop] .season-particle {
+    top: -16px;
+    animation: season-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+  }
+  .season-scene[data-loop] .season-garland i { animation-iteration-count: infinite; }
+  .season-scene[data-paused] :is(.season-particle,.season-garland i) { animation-play-state: paused; }
 }
 @keyframes season-lights { 0%,100% { opacity: 1; } 50% { opacity: .46; } }
 @keyframes season-firework { from { scale: .22; opacity: .12; } 48% { opacity: 1; } to { scale: 1; opacity: .74; } }
@@ -277,5 +303,5 @@ html[data-store-theme]:not([data-store-theme="classic"]) .store-header::after {
 }
 @media(prefers-reduced-motion: reduce) {
   .season-scene *, .campaign-theme { animation: none; transition: none; }
-  .campaign-replay-effects { display: none; }
+  .campaign-replay-effects,.season-motion-toggle { display: none; }
 }

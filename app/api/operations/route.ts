@@ -1,4 +1,5 @@
 import {validatePopupSettings} from '../../../lib/popups';
+import {isEnquirySpam} from '../../../lib/enquiry-spam';
 import {managedImage} from '../../../lib/media';
 import {catalog} from '../../../lib/catalog';
 import {campaignRoutes,findTheme,validatePromotion} from '../../../lib/campaigns';
@@ -132,6 +133,10 @@ export async function POST(req:Request) {
       return response(result);
     }
     if(action==='write'&&area==='staff_setup_link')return response(await supabase('/functions/v1/vc-staff-setup',{token,body:{email:input.email}}));
+    if(action==='read'&&area==='leads'){
+      const rows=await supabase<{email:string;body:string;status:string}[]>('/rest/v1/rpc/vcs_read',{token,body:{p_area:area,p:input}});
+      return response(rows.map(lead=>({...lead,likelySpam:!['reviewing','quoted'].includes(lead.status)&&isEnquirySpam(lead.email,lead.body)})));
+    }
     if(action==='read'&&area==='dashboard'){
       const summary=await supabase<Record<string,unknown>>('/rest/v1/rpc/vcs_dashboard',{token,body:{}});
       delete summary.finance;

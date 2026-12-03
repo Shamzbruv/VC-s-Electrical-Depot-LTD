@@ -74,20 +74,31 @@ export function Products() {
   </>;
 }
 
-type Lead={id:string;kind:string;name:string;email:string;company?:string;phone?:string;body:string;status:string;created_at:string};
+type Lead={id:string;kind:string;name:string;email:string;company?:string;phone?:string;body:string;status:string;created_at:string;likelySpam?:boolean};
 export function Enquiries() {
   const [offset,setOffset]=useState(0);
+  const [showSpam,setShowSpam]=useState(false);
   const list=useWorkspace<Lead[]>('leads',{offset},20000);
   const action=useAction();
-  return <Panel title="Customer requests" note="Use the customer’s email or phone to reply, then update the request status here.">
+  const spamCount=list.data?.filter(lead=>lead.likelySpam).length||0;
+  const visible=list.data?.filter(lead=>Boolean(lead.likelySpam)===showSpam);
+  return <Panel title="Customer requests" note="Use the customer’s email or phone to reply, then update the request status here. Open Likely spam to review messages flagged as unsolicited pitches.">
+    <div className="ops-segment" role="group" aria-label="Enquiry inbox view">
+      <button type="button" aria-pressed={!showSpam} onClick={()=>setShowSpam(false)}>Inbox</button>
+      <button type="button" aria-pressed={showSpam} onClick={()=>setShowSpam(true)}>Likely spam{spamCount>0?' ('+spamCount+')':''}</button>
+    </div>
     <Feedback message={action.message||list.error} failed={action.failed||!!list.error}/>
-    {list.data?.map(lead=><article className="ops-list-card" key={lead.id}><div className="ops-list-heading"><div><small>{lead.kind==='quote'?'Bulk quotation':'General enquiry'} · {dateTime(lead.created_at)}</small><h3>{lead.name}{lead.company?' · '+lead.company:''}</h3></div><Badge value={lead.status||'new'}/></div>
-      <p className="ops-prewrap">{lead.body}</p><div className="ops-actions"><a href={'mailto:'+lead.email}>{lead.email}</a>{lead.phone&&<a href={'tel:'+lead.phone.replace(/[^0-9+]/g,'')}>{lead.phone}</a>}</div>
+    {visible?.map(lead=><article className="ops-list-card" key={lead.id}><div className="ops-list-heading"><div><small>{lead.kind==='quote'?'Bulk quotation':'General enquiry'} · {dateTime(lead.created_at)}</small><h3>{lead.name}{lead.company?' · '+lead.company:''}</h3></div><Badge value={lead.status||'new'}/></div>
+      <p className="ops-prewrap">{lead.body}</p>
+      {showSpam?<div className="ops-actions"><span>{lead.email}</span>{lead.status!=='closed'&&<button type="button" disabled={action.busy}
+        onClick={()=>void action.run('lead_status',{id:lead.id,kind:lead.kind,status:'closed'},list.reload,'Enquiry closed.')}>Close without replying</button>}
+        <button type="button" disabled={action.busy} onClick={()=>void action.run('lead_status',{id:lead.id,kind:lead.kind,status:'reviewing'},list.reload,'Enquiry returned to Inbox.')}>Return to Inbox</button></div>
+      :<><div className="ops-actions"><a href={'mailto:'+lead.email}>{lead.email}</a>{lead.phone&&<a href={'tel:'+lead.phone.replace(/[^0-9+]/g,'')}>{lead.phone}</a>}</div>
       <form className="ops-actions" onSubmit={e=>{e.preventDefault();void action.run('lead_status',{id:lead.id,kind:lead.kind,...payload(e.currentTarget)},list.reload);}}>
         <Field title="Request status"><select name="status" defaultValue={lead.status}>{statuses.map(status=><option key={status}>{status}</option>)}</select></Field><button disabled={action.busy}>Update status</button>
-      </form>
+      </form></>}
     </article>)}
-    {list.data?.length===0&&<p className="ops-empty">No enquiries received yet.</p>}
+    {visible?.length===0&&<p className="ops-empty">{showSpam?'No likely spam on this page.':'No customer requests on this page.'}</p>}
     {!list.data&&!list.error&&<p>Loading enquiries…</p>}
     <Pager offset={offset} setOffset={setOffset} length={list.data?.length||0}/>
   </Panel>;

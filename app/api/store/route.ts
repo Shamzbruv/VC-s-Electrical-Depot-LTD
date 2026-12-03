@@ -1,6 +1,7 @@
 import {catalog} from '../../../lib/catalog';
 import {company} from '../../../lib/company';
 import {ORIGIN} from '../../../lib/config';
+import {isEnquirySpam} from '../../../lib/enquiry-spam';
 import {boundedJson,response,sameOrigin,supabase} from '../../../lib/operations-server';
 
 export const dynamic='force-dynamic';
@@ -22,7 +23,12 @@ export async function POST(req:Request) {
   if (!sameOrigin(req)) return response({error:'Invalid origin.'},403);
   try {
     const {action,...input}=await boundedJson(req);
-    if (action==='quote'||action==='contact') return response(await supabase('/rest/v1/rpc/vcs_request',{body:{p:{...input,kind:action}}}),201);
+    if (action==='quote'||action==='contact') {
+      if(input.website||isEnquirySpam(input.email,input.body)){
+        return response({error:'This form is for electrical supply, delivery and contracting enquiries. Call the depot if you need help sending a request.'},422);
+      }
+      return response(await supabase('/rest/v1/rpc/vcs_request',{body:{p:{...input,kind:action}}}),201);
+    }
     if (action==='auth') return response(await supabase('/auth/v1/token?grant_type=password',{body:{email:input.email,password:input.password}}));
     if (action==='staff_refresh') return response(await supabase('/auth/v1/token?grant_type=refresh_token',{body:{refresh_token:input.refresh_token}}));
     if (action==='staff_verify') {

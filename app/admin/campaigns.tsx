@@ -164,11 +164,11 @@ function ThemeForm({record,reload}:{record:CampaignRecord;reload:()=>Promise<Cam
       <div className="campaign-preview-top"><strong>Preview · {active.name}</strong>{active.greeting&&<span className="storefront-season-greeting">{active.greeting}</span>}</div>
       <div className="campaign-preview-brand"><Brand/></div>
       <div className="campaign-preview-hero">
-        {active.id!=='classic'&&<SeasonalScene key={active.id+'-'+playback} theme={active.id}/>}
+        {active.id!=='classic'&&<SeasonalScene key={active.id+'-'+playback} theme={active.id} loop/>}
         <div className="campaign-preview-copy"><h3>Electrical supplies.<br/>Kingston, Jamaica.</h3><span className="button amber">Browse products</span></div>
       </div>
     </div>
-    <p className="ops-muted">Effects play briefly on the homepage and follow the visitor’s motion preferences. Use Promotions to advertise a sale.</p>
+    <p className="ops-muted">Effects follow the visitor’s motion preferences. Christmas snow and lights loop and can be paused. Use Promotions to advertise a sale.</p>
     {preview&&<p className="ops-muted">Exit role preview to apply a theme.</p>}
     <Feedback message={action.message} failed={action.failed}/>
     <div className="campaign-preview-actions">

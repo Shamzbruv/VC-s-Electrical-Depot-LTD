@@ -2,7 +2,8 @@ import SalePromotion from '../../components/sale-promotion';
 import {currentPromotion} from '../../lib/campaigns-server';
 import {Header,Footer} from '../../components/ui';
 import {catalog} from '../../lib/catalog';
-import {brandedMetadata,pageMetadata,publicPages} from '../../lib/seo';
+import {absolute,brandedMetadata,pageMetadata,publicPages} from '../../lib/seo';
+import {StructuredData} from '../../components/structured-data';
 import Shop from './shop';
 
 export const dynamic='force-dynamic';
@@ -13,5 +14,13 @@ export async function generateMetadata({searchParams}:ShopParams) {
 }
 export default async function Page({searchParams}:ShopParams) {
   const [products,{q,category},sale]=await Promise.all([catalog(),searchParams,currentPromotion()]);
-  return <><Header/><SalePromotion sale={sale} products={products}/><Shop products={products} initialSearch={typeof q==='string'?q:''} initialCategory={typeof category==='string'?category:''}/><Footer/></>;
+  return <>
+    {!q&&!category&&<StructuredData data={{
+      '@context':'https://schema.org','@type':'CollectionPage',name:publicPages.products.title,
+      url:absolute('/shop'),isPartOf:{'@id':absolute('/#website')},
+      mainEntity:{'@type':'ItemList',itemListElement:products.map((product,index)=>({
+        '@type':'ListItem',position:index+1,name:product.name,url:absolute('/product/'+encodeURIComponent(product.slug)),
+      }))},
+    }}/>}
+    <Header/><SalePromotion sale={sale} products={products}/><Shop products={products} initialSearch={typeof q==='string'?q:''} initialCategory={typeof category==='string'?category:''}/><Footer/></>;
 }

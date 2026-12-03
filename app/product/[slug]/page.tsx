@@ -18,7 +18,7 @@ export async function generateMetadata({params}:Params) {
   return pageMetadata({
     path:pathFor(slug),
     title:product.name,
-    description:product.description.trim().replace(/\s+/g,' ').slice(0,155)||'Enquire about '+product.name+' (SKU '+product.sku+') from our Kingston electrical depot.',
+    description:('Ask VC’s Electrical Depot in Kingston about '+product.name+' (SKU '+product.sku+'). '+product.description.replace(/\s+/g,' ')).trim().slice(0,155),
   });
 }
 
@@ -32,9 +32,10 @@ export default async function Page({params}:Params) {
   return <>
     <BreadcrumbData items={[{name:'Electrical products',path:'/shop'},{name:product.name,path}]}/>
     <StructuredData data={{
-      '@context':'https://schema.org','@type':'Product',
-      name:product.name,description:product.description||undefined,sku:product.sku,
-      category:product.category,url:absolute(path),image:photo,
+      '@context':'https://schema.org','@type':'ItemPage',
+      name:product.name,description:product.description||undefined,url:absolute(path),
+      isPartOf:{'@id':absolute('/#website')},
+      primaryImageOfPage:photo?{'@type':'ImageObject',url:photo}:undefined,
     }}/>
     <Header/>
     <Detail p={product}/>

@@ -14,7 +14,7 @@ export function StorefrontSeasonGreeting() {
 
 export function StorefrontSeasonArtwork() {
   const theme=useContext(ThemeContext);
-  return theme==='classic'?null:<SeasonalScene key={theme} theme={theme}/>;
+  return theme==='classic'?null:<SeasonalScene key={theme} theme={theme} loop/>;
 }
 
 export default function StorefrontTheme({children}:{children:ReactNode}) {

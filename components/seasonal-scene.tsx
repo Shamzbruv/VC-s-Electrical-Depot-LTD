@@ -1,4 +1,6 @@
-import type {CSSProperties} from 'react';
+'use client';
+
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import type {ThemeId} from '../lib/campaigns';
 
 const snow=[
@@ -14,9 +16,21 @@ const ribbons=[[12,25,15],[21,72,13],[51,18,16],[62,61,12],[77,28,17],[86,72,20]
 const scenes={christmas:snow,'new-year':fireworks,valentine:hearts,easter:eggs,independence:ribbons,'black-friday':bolts};
 const lights=['#ff4659','#ffd968','#70dfac','#ffd968','#ff6d78'];
 
-export default function SeasonalScene({theme}:{theme:ThemeId}) {
+export default function SeasonalScene({theme,loop=false}:{theme:ThemeId;loop?:boolean}) {
+  const looping=loop&&theme==='christmas';
+  const scene=useRef<HTMLDivElement>(null);
+  const [paused,setPaused]=useState(false);
+  const [visible,setVisible]=useState(true);
+  useEffect(()=>{
+    const node=scene.current;
+    if(!looping||!node||typeof IntersectionObserver==='undefined')return;
+    const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));
+    observer.observe(node);
+    return ()=>observer.disconnect();
+  },[looping]);
   const pieces=theme in scenes?scenes[theme as keyof typeof scenes]:[];
-  return <div className="season-scene" data-scene={theme} aria-hidden="true" data-website-ignore>
+  return <><div className="season-scene" ref={scene} data-scene={theme} data-loop={looping||undefined}
+    data-paused={(paused||!visible)||undefined} aria-hidden="true" data-website-ignore>
     <span className="season-atmosphere"/>
     {theme==='christmas'&&<span className="season-garland">
       {Array.from({length:21},(_,index)=><i key={index} style={{
@@ -28,7 +42,11 @@ export default function SeasonalScene({theme}:{theme:ThemeId}) {
     {theme==='heroes'&&<span className="season-medallion"/>}
     {pieces.map(([x,y,size],index)=><i key={index} className="season-particle" style={{
       '--particle-x':x+'%','--particle-y':y+'%','--particle-size':size+'px',
+      '--snow-delay':-(index*.71)+'s','--snow-duration':(9+index%7*1.3)+'s',
       '--particle-delay':(index%6)*100+'ms','--particle-tilt':(index%2?1:-1)*(12+index%4*6)+'deg',
     } as CSSProperties}>{theme==='christmas'&&size>=9?'❄':null}</i>)}
-  </div>;
+  </div>
+  {looping&&<button type="button" className="season-motion-toggle" data-website-ignore
+    onClick={()=>setPaused(current=>!current)}>{paused?'Resume effects':'Pause effects'}</button>}
+  </>;
 }
