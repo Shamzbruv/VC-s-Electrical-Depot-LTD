@@ -65,25 +65,18 @@ html[data-store-theme]:not([data-store-theme="classic"]) .store-header {
   border-bottom: 3px solid var(--season-gold);
 }
 [data-store-theme]:not([data-store-theme="classic"]) .button.amber,
-[data-store-theme] .campaign-preview-body .button.amber {
+[data-store-theme] .campaign-preview-hero .button.amber {
   color: #142038;
   background: var(--season-gold);
 }
-.campaign-products,.campaign-themes { min-width: 0; border: 1px solid #d9e1ed; border-radius: 10px; padding: 14px; margin: 12px 0 18px; }
+.campaign-products { min-width: 0; border: 1px solid #d9e1ed; border-radius: 10px; padding: 14px; margin: 12px 0 18px; }
 .campaign-product-options { max-height: 270px; overflow: auto; }
 .campaign-product-options label,.campaign-toggle { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
 .campaign-product-options small { display: block; color: #54647a; }
 .campaign-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .campaign-review { border: 1px solid #d9e1ed; background: #f6f8fb; border-radius: 10px; padding: 14px; margin-top: 12px; }
-.campaign-themes { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 10px; }
-.campaign-theme { display: grid; gap: 7px; padding: 12px; border: 1px solid #dbe3ee; border-radius: 8px; cursor: pointer; }
-.campaign-theme input { justify-self: start; }
-.campaign-theme:has(input:checked) { outline: 2px solid #355fa8; background: #f4f7fd; }
-.campaign-swatches { display: flex; gap: 5px; }
-.campaign-swatches i { display: block; width: 24px; height: 17px; border-radius: 3px; }
 .campaign-theme-preview { border: 1px solid #d9e1ed; border-radius: 10px; overflow: hidden; }
 .campaign-preview-top { padding: 10px 16px; }
-.campaign-preview-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 14px; gap: 8px; }
 @media(max-width:640px) {
   .depot-brand .brand-art { width: min(100%, 112px); }
   .brand-motto { font-size: 7px; }

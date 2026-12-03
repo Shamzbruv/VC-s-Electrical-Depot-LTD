@@ -7,15 +7,15 @@ export const campaignRoutes = {
 export const saleTypes = ['Christmas Sale','New Year Sale','Easter Sale','Summer Sale','Independence Sale','Black Friday','Clearance','Special Offer'] as const;
 
 export const themes = [
-  {id:'classic', name:'Classic', accent:'#ffbf00', dark:'#20326b', detail:'The original navy and gold.'},
-  {id:'new-year', name:'New Year', accent:'#e6c675', dark:'#272139', detail:'Champagne gold and midnight plum.'},
-  {id:'valentine', name:'Valentine’s', accent:'#ffc5d4', dark:'#76264b', detail:'Rose and burgundy.'},
-  {id:'easter', name:'Easter', accent:'#d8e59c', dark:'#443773', detail:'Lilac and spring green.'},
-  {id:'summer', name:'Summer Sale', accent:'#ffd35e', dark:'#0a5965', detail:'Sunshine and Caribbean teal.'},
-  {id:'independence', name:'Emancipation & Independence', accent:'#ffcf43', dark:'#0b4c34', detail:'Jamaican green, gold and black.'},
-  {id:'heroes', name:'National Heroes Day', accent:'#f1ce8a', dark:'#47301e', detail:'Bronze and warm gold.'},
-  {id:'black-friday', name:'Black Friday', accent:'#ffe16b', dark:'#202123', detail:'Graphite and bright yellow.'},
-  {id:'christmas', name:'Christmas', accent:'#ffdb77', dark:'#164736', detail:'Evergreen, red and a Santa hat on the logo.'},
+  {id:'classic', name:'Classic', greeting:'', detail:'VC’s original navy-and-gold storefront.'},
+  {id:'new-year', name:'New Year', greeting:'Happy New Year', detail:'Gold fireworks over a midnight-plum sky.'},
+  {id:'valentine', name:'Valentine’s', greeting:'Happy Valentine’s Day', detail:'Rose-coloured hearts and a satin ribbon.'},
+  {id:'easter', name:'Easter', greeting:'Happy Easter', detail:'Patterned eggs and a wash of spring colour.'},
+  {id:'summer', name:'Summer Sale', greeting:'Summer at VC’s', detail:'A golden sunrise and rolling Caribbean waves.'},
+  {id:'independence', name:'Emancipation & Independence', greeting:'Celebrating Jamaica', detail:'Green, gold and black ribbons inspired by the Jamaican flag.'},
+  {id:'heroes', name:'National Heroes Day', greeting:'National Heroes Day', detail:'A bronze medallion with a warm, commemorative glow.'},
+  {id:'black-friday', name:'Black Friday', greeting:'Black Friday', detail:'Electric bolts and bold industrial stripes.'},
+  {id:'christmas', name:'Christmas', greeting:'Merry Christmas', detail:'Falling snow, glowing string lights and the festive logo.'},
 ] as const;
 
 export type ThemeId=typeof themes[number]['id'];

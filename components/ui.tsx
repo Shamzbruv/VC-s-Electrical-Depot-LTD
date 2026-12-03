@@ -4,6 +4,7 @@ import {Zap,Search,UserRound,ShoppingCart,ChevronDown,ArrowRight,Menu,X,MapPin,T
 import {money,Product} from '../lib/config';
 import {company} from '../lib/company';
 import {SaleNotice} from './storefront-campaigns';
+import {StorefrontSeasonGreeting} from './storefront-theme';
 export {Zap,Search,UserRound,ShoppingCart,ChevronDown,ArrowRight,Menu,X,MapPin,Truck,ShieldCheck,PackageCheck,Headphones,Check,Plus,Minus};
 export function Brand({light=false}:{light?:boolean}) {
   return <a className={'brand brand-official depot-brand '+(light?'light':'')} href="/" aria-label="VC’s Electrical Depot home">
@@ -16,7 +17,7 @@ export function Brand({light=false}:{light?:boolean}) {
 }
 export function Header() {
   const [open,setOpen]=useState(false);
-  return <><div className="topline"><div className="wrap"><span><Zap size={13}/> Powering Jamaica since 2006.</span><div><a href={company.phoneHref}>Call {company.phone}</a></div></div></div>
+  return <><div className="topline"><div className="wrap"><span><Zap size={13}/> Powering Jamaica since 2006.</span><div><StorefrontSeasonGreeting/><a href={company.phoneHref}>Call {company.phone}</a></div></div></div>
     <header className="store-header">
       <div className="wrap main-header">
         <Brand/>

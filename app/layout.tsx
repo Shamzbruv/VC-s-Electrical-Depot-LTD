@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import './operations.css';
 import './campaigns.css';
+import './seasonal.css';
 import StorefrontCampaignsLayer from '../components/storefront-campaigns';
 import StorefrontTheme from '../components/storefront-theme';
 import WebsiteContent from '../components/website-content';
@@ -22,5 +23,5 @@ export const metadata:Metadata = {
 };
 
 export default function Layout({children}:{children:React.ReactNode}) {
-  return <html lang="en-JM"><body><StorefrontCampaignsLayer>{children}</StorefrontCampaignsLayer><WebsiteContent/><StorefrontTheme/></body></html>;
+  return <html lang="en-JM"><body><StorefrontTheme><StorefrontCampaignsLayer>{children}</StorefrontCampaignsLayer></StorefrontTheme><WebsiteContent/></body></html>;
 }

@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {Brand} from '../../components/ui';
+import SeasonalScene from '../../components/seasonal-scene';
 import SalePromotion,{type SaleProduct} from '../../components/sale-promotion';
 import {
   campaignRoutes,emptyPromotion,findTheme,promotionStatus,saleTypes,themes,validatePromotion,
@@ -143,24 +144,36 @@ function ThemeForm({record,reload}:{record:CampaignRecord;reload:()=>Promise<Cam
   const action=useAction();
   const live=findTheme(record.published.theme)||themes[0];
   const [chosen,setChosen]=useState<ThemeId>(()=>live.id);
+  const [playback,setPlayback]=useState(0);
   const active=findTheme(chosen)||themes[0];
-  return <Panel title="Choose a storefront theme" note="Pick a theme to preview it below, then apply it to the public website. Seasonal themes can be reused every year. Select Classic to restore the standard colours.">
-    <p><strong>Currently live:</strong> {live.name}</p>
+  return <Panel title="Choose a storefront theme" note="Select a design to preview its artwork and effects. Apply it when you’re ready to change the public storefront. Choose Classic to restore the original look.">
+    <p><strong>Currently live</strong> · {live.name}</p>
     <fieldset className="campaign-themes">
       <legend className="sr-only">Seasonal themes</legend>
-      {themes.map(theme=><label className="campaign-theme" key={theme.id}>
+      {themes.map(theme=><label className="campaign-theme" data-store-theme={theme.id} key={theme.id}>
         <input type="radio" name="storefront-theme" value={theme.id} checked={chosen===theme.id} onChange={()=>setChosen(theme.id)}/>
-        <span className="campaign-swatches" aria-hidden="true"><i style={{background:theme.dark}}/><i style={{background:theme.accent}}/></span>
-        <strong>{theme.name}</strong><small>{theme.detail}</small>
+        <span className="campaign-theme-card-art"><SeasonalScene theme={theme.id}/></span>
+        <span className="campaign-theme-card-body">
+          <strong>{theme.name}</strong>
+          <small>{theme.detail}</small>
+          {live.id===theme.id&&<span className="campaign-theme-card-live">Live on site</span>}
+        </span>
       </label>)}
     </fieldset>
     <div className="campaign-theme-preview" data-store-theme={active.id}>
-      <div className="campaign-preview-top">Preview · {active.name}</div>
-      <div className="campaign-preview-body"><Brand/><span className="button amber">Browse products</span></div>
+      <div className="campaign-preview-top"><strong>Preview · {active.name}</strong>{active.greeting&&<span className="storefront-season-greeting">{active.greeting}</span>}</div>
+      <div className="campaign-preview-brand"><Brand/></div>
+      <div className="campaign-preview-hero">
+        {active.id!=='classic'&&<SeasonalScene key={active.id+'-'+playback} theme={active.id}/>}
+        <div className="campaign-preview-copy"><h3>Electrical supplies.<br/>Kingston, Jamaica.</h3><span className="button amber">Browse products</span></div>
+      </div>
     </div>
-    <p className="ops-muted">Themes change the website’s appearance. To advertise a discount, publish an offer in Promotions.</p>
+    <p className="ops-muted">Effects play briefly on the homepage and follow the visitor’s motion preferences. Use Promotions to advertise a sale.</p>
     {preview&&<p className="ops-muted">Exit role preview to apply a theme.</p>}
     <Feedback message={action.message} failed={action.failed}/>
-    <button type="button" className="ops-primary" disabled={preview||action.busy||chosen===live.id} onClick={()=>void action.run('campaign_save',{kind:'theme',publish:true,revision:record.revision,value:chosen},reload,active.name+' theme is live.')}>Apply {active.name} theme</button>
+    <div className="campaign-preview-actions">
+      <button type="button" className="ops-primary" disabled={preview||action.busy||chosen===live.id} onClick={()=>void action.run('campaign_save',{kind:'theme',publish:true,revision:record.revision,value:chosen},reload,active.name+' theme is live.')}>Apply {active.name} theme</button>
+      {active.id!=='classic'&&<button type="button" className="campaign-replay-effects" onClick={()=>setPlayback(current=>current+1)}>Replay effects</button>}
+    </div>
   </Panel>;
 }

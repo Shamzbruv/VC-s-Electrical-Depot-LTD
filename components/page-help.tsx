@@ -53,7 +53,7 @@ const guide:Record<string,[string,string[]]>={
     'To keep a promotion for later, untick Enable this promotion when published and publish again. To remove its saved settings and its listing from the website, select Delete promotion and confirm.',
   ]],
   '/admin/themes':['Changing the storefront theme',[
-    'Choose a theme to preview its colours and branding. The currently live theme is listed above the choices.',
+    'Choose a theme to preview the artwork, colours and motion on the homepage. Select Replay effects to watch the animation again. The current theme also has a Live on site label.',
     'Select Apply to change the public website immediately. Choose Classic and apply it to restore the regular site colours.',
     'Use Promotions to feature sale products and Pop-ups to show a visitor message. You can manage both independently of the theme.',
   ]],
