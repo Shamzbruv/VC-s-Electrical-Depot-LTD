@@ -1,4 +1,5 @@
 import {jamaicaDay,validDate} from './campaigns';
+import {managedMediaKind} from './media';
 
 export const popupPlacements=['all','home','catalogue'] as const;
 export const maxPopups=10;
@@ -26,7 +27,7 @@ const integer=(value:unknown,min:number,max:number)=>typeof value==='number'&&Nu
 
 export function popupUrl(value:string,kind:'image'|'video'|'link') {
   if(!value||value.length>1000||/[\s\\]/.test(value))return false;
-  if(value.startsWith('/')&&!value.startsWith('//'))return kind!=='video';
+  if(value.startsWith('/')&&!value.startsWith('//'))return kind!=='video'||managedMediaKind(value)==='video';
   try {
     const url=new URL(value);
     if(url.protocol!=='https:'||url.username||url.password)return false;
@@ -62,7 +63,7 @@ export function validatePopupSettings(value:unknown,publish=false):PopupSettings
       if(typeof slide.id!=='string'||!idPattern.test(slide.id)||slideIds.has(slide.id)||
          !['image','video'].includes(slide.kind)||!string(slide.src,1000)||!string(slide.caption,160)||
          typeof slide.autoplay!=='boolean'||(slide.src.trim()&&!popupUrl(slide.src.trim(),slide.kind))){
-        throw Error('Use a valid image URL or a direct HTTPS link to an MP4 or WebM video.');
+        throw Error('Choose an image or an MP4 or WebM video from the media library, upload one, or enter a valid link.');
       }
       if(publish&&popup.enabled&&!slide.src.trim())throw Error('Fill in or remove empty slides before publishing an enabled pop-up.');
       slideIds.add(slide.id);

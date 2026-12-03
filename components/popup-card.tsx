@@ -2,10 +2,11 @@
 
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {ChevronLeft,ChevronRight,X} from 'lucide-react';
+import {managedMediaKind} from '../lib/media';
 import {popupUrl,type StorefrontPopup} from '../lib/popups';
 
-export function PopupCard({popup,titleId,preview=false,photos={}}:{
-  popup:StorefrontPopup;titleId:string;preview?:boolean;photos?:Record<string,string>;
+export function PopupCard({popup,titleId,preview=false,mediaUrls={}}:{
+  popup:StorefrontPopup;titleId:string;preview?:boolean;mediaUrls?:Record<string,string>;
 }) {
   const slides=popup.slides.filter(slide=>popupUrl(slide.src,slide.kind));
   const [index,setIndex]=useState(0);
@@ -15,7 +16,9 @@ export function PopupCard({popup,titleId,preview=false,photos={}}:{
   const video=useRef<HTMLVideoElement>(null);
   const at=Math.min(index,Math.max(0,slides.length-1));
   const slide=slides[at];
-  const image=slide?.kind==='image'?photos[slide.src]||slide.src:undefined;
+  const source=slide&&(mediaUrls[slide.src]||slide.src);
+  const image=slide?.kind==='image'?source:undefined;
+  const loadingVideo=!!(preview&&slide&&managedMediaKind(slide.src)==='video'&&!mediaUrls[slide.src]);
   const unavailable=failedSlide===slide?.id;
   const hasAction=popup.buttonText&&popupUrl(popup.buttonHref,'link');
 
@@ -33,7 +36,7 @@ export function PopupCard({popup,titleId,preview=false,photos={}}:{
       player.muted=true;
       void player.play().catch(()=>{});
     }
-  },[slide?.id,slide?.src,slide?.autoplay,reduceMotion]);
+  },[slide?.id,source,slide?.autoplay,reduceMotion]);
 
   function go(step:number) {
     setIndex((at+step+slides.length)%slides.length);
@@ -56,9 +59,9 @@ export function PopupCard({popup,titleId,preview=false,photos={}}:{
         const to=event.changedTouches[0]?.clientX;
         if(slides.length>1&&from!==null&&to!==undefined&&Math.abs(from-to)>45)go(from>to?1:-1);
       }} onTouchCancel={()=>{touchX.current=null;}}>
-      {unavailable?<p role="status">This slide could not load.</p>:image
+      {loadingVideo?<p role="status">Preparing video preview…</p>:unavailable?<p role="status">This slide could not load.</p>:image
         ?<img key={slide.id} src={image} alt={slide.caption||popup.title} onError={()=>setFailedSlide(slide.id)}/>
-        :<video ref={video} key={slide.id} src={slide.src} aria-label={slide.caption||popup.title} controls muted playsInline
+        :<video ref={video} key={slide.id} src={source} aria-label={slide.caption||popup.title} controls muted playsInline
             preload="metadata" onError={()=>setFailedSlide(slide.id)}/>}
     </div>}
     <div className="store-popup-panel">

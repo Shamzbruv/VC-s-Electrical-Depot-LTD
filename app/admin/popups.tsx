@@ -7,7 +7,7 @@ import {
   emptyPopupSettings,maxPopups,maxSlides,newPopup,newPopupSlide,popupStatus,validatePopupSettings,
   type PopupSettings,type PopupSlide,type StorefrontPopup,
 } from '../../lib/popups';
-import {ImageField,useMediaPreviews} from './image-field';
+import {MediaField,useMediaPreviews} from './image-field';
 import {useOps} from './portal-context';
 import {Feedback,Field,Panel,useAction,useWorkspace} from './workspace';
 
@@ -36,7 +36,7 @@ function PopupEditor({record,reload}:{record:CampaignRecord;reload:()=>Promise<C
   const live=readSettings(record.published.popups);
   const enabledCount=settings.popups.filter(popup=>popup.enabled).length;
   const locked=preview||action.busy||uploads.length>0;
-  const samples=useMediaPreviews(active?.slides.filter(slide=>slide.kind==='image').map(slide=>slide.src)||[],!preview);
+  const samples=useMediaPreviews(active?.slides.map(slide=>slide.src)||[],!preview);
 
   function change(fields:Partial<PopupSettings>) {
     setSettings(current=>({...current,...fields}));
@@ -152,16 +152,15 @@ function PopupEditor({record,reload}:{record:CampaignRecord;reload:()=>Promise<C
               <button type="button" disabled={uploads.length>0} onClick={()=>patchSlides(slides=>slides.filter(item=>item.id!==slide.id))}>Remove slide</button>
             </div>
             <div className="ops-fields">
-              <Field title="Media type" hint="Upload or choose a photo for an image slide. For video, enter a link to a video file."><select value={slide.kind} disabled={uploads.length>0} onChange={e=>patchSlide(slide.id,{kind:e.target.value as PopupSlide['kind'],src:''})}><option value="image">Image</option><option value="video">Video</option></select></Field>
+              <Field title="Media type" hint="Upload from your device, choose from the media library, or paste a link."><select value={slide.kind} disabled={uploads.length>0} onChange={e=>patchSlide(slide.id,{kind:e.target.value as PopupSlide['kind'],src:''})}><option value="image">Image</option><option value="video">Video</option></select></Field>
               <Field title="Caption (optional)" hint="Visitors see this with the slide. For an image, describe what it shows so a screen reader can read it aloud."><input maxLength={160} value={slide.caption} onChange={e=>patchSlide(slide.id,{caption:e.target.value})}/></Field>
             </div>
-            {slide.kind==='image'
-              ?<ImageField name={'popup-image-'+slide.id} initial={slide.src} onChange={src=>patchSlide(slide.id,{src})} onBusy={busy=>setUploads(current=>busy?[...current,slide.id]:current.filter(id=>id!==slide.id))}/>
-              :<>
-                <Field title="Direct video link" hint="Paste a public HTTPS link to the MP4 or WebM file itself."><input maxLength={1000} value={slide.src} onChange={e=>patchSlide(slide.id,{src:e.target.value})} placeholder="https://example.com/promo.mp4"/></Field>
-                <label className="campaign-toggle"><input type="checkbox" aria-describedby={'autoplay-hint-'+slide.id} checked={slide.autoplay} onChange={e=>patchSlide(slide.id,{autoplay:e.target.checked})}/> Play automatically with sound off</label>
-                <p className="ops-muted" id={'autoplay-hint-'+slide.id}>The video starts when a visitor opens this slide, if their browser allows autoplay.</p>
-              </>}
+            <MediaField key={slide.kind} kind={slide.kind} name={'popup-media-'+slide.id} initial={slide.src}
+              onChange={src=>patchSlide(slide.id,{src})} onBusy={busy=>setUploads(current=>busy?[...current,slide.id]:current.filter(id=>id!==slide.id))}/>
+            {slide.kind==='video'&&<>
+              <label className="campaign-toggle"><input type="checkbox" aria-describedby={'autoplay-hint-'+slide.id} checked={slide.autoplay} onChange={e=>patchSlide(slide.id,{autoplay:e.target.checked})}/> Play automatically with sound off</label>
+              <p className="ops-muted" id={'autoplay-hint-'+slide.id}>The video starts when a visitor opens this slide, if their browser allows autoplay.</p>
+            </>}
           </section>)}
           <div className="ops-actions">
             <button type="button" disabled={active.slides.length>=maxSlides} onClick={()=>patchSlides(slides=>[...slides,newPopupSlide(crypto.randomUUID())])}>Add media slide</button>
@@ -178,7 +177,7 @@ function PopupEditor({record,reload}:{record:CampaignRecord;reload:()=>Promise<C
       </Panel>
       <Panel title="Visitor preview" note="Check how this pop-up will look to visitors, even while it’s off or scheduled. Use the arrows to review each slide.">
         <div className="popup-admin-preview">
-          <PopupCard key={active.id+active.slides.map(slide=>slide.src+'|'+(samples[slide.src]||'')).join(';')} popup={active} titleId="popup-admin-preview-title" photos={samples} preview/>
+          <PopupCard key={active.id+active.slides.map(slide=>slide.src+'|'+(samples[slide.src]||'')).join(';')} popup={active} titleId="popup-admin-preview-title" mediaUrls={samples} preview/>
         </div>
       </Panel>
     </>}

@@ -43,6 +43,7 @@ const guide:Record<string,[string,string[]]>={
     'Select Add pop-up or choose an existing one. Write the public title and add a message, media, or both. To add a button, enter its label and the page it should open.',
     'Choose where the pop-up can appear and how long a visitor must browse before seeing it. A delay of 20 means at least 20 seconds in the same tab. Time in a hidden tab does not count.',
     'Use the repeat wait to control when this specific pop-up can appear again in the same browser. Use the display rules at the top to set the gap and total limit across all pop-ups.',
+    'For a video slide, upload an MP4 or WebM up to 20 MB, choose a clip from the media library, or paste a direct link to the video file.',
     'Tick Enable when published and choose dates if you want the pop-up to run for a limited time. Review the artwork and slide order in Visitor preview.',
     'Save draft to keep working privately. Select Review and publish, then Confirm publish to apply changes to the website. To take a pop-up down and keep it for later, untick Enable when published and publish again.',
   ]],
