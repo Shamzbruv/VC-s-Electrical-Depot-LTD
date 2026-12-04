@@ -42,7 +42,7 @@ export async function previewRequest<T>(action:'read'|'write',area:string,input:
       result=!input.offset&&[item.name,item.sku,item.category].some(value=>value.toLowerCase().includes(query))?[item]:[];break;
     }
     case 'leads':result=input.offset?[]:[{id:'preview-quote',kind:'quote',name:'Sample customer',email:'customer@example.invalid',body:'I’d like a bulk quote for 50 lengths of conduit.',status:'new',created_at:created}];break;
-    case 'access':result=[{id:'preview-admin',email:'supervisor@example.invalid',role:'admin',active:true,permissions:['dispatch']}];break;
+    case 'access':result=[{id:'preview-supervisor',email:'supervisor@example.invalid',role:'supervisor',active:true,permissions:['dispatch']}];break;
     case 'storefront_products':result=[{id:'preview-bulb',name:'Sample LED bulb',sku:'EXAMPLE-001',slug:'sample-led-bulb',image:'/categories/lighting.webp'}];break;
     case 'website':result={revision:0,draft:{},published:{}};break;
     default:throw Error('This workspace is unavailable in role preview.');

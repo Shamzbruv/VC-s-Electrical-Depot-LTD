@@ -73,12 +73,12 @@ function PopupEditor({record,reload}:{record:CampaignRecord;reload:()=>Promise<C
   }
 
   return <>
-    <Panel title="Pop-up display rules" note="These limits apply to every pop-up. Visitors see one at a time.">
+    <Panel title="Pop-up display rules" note="Visitors see one pop-up at a time. A page refresh restarts the delay and makes eligible pop-ups available again.">
       <div className="ops-fields">
         <Field title="Gap between pop-ups (seconds)" hint="90 means another pop-up can appear at least 1 minute and 30 seconds after the last one opened.">
           <input type="number" min={15} max={3600} value={settings.gapSeconds} onChange={e=>change({gapSeconds:Number(e.target.value)})}/>
         </Field>
-        <Field title="Maximum pop-ups per visit" hint="2 means up to two pop-ups while the visitor browses in the same tab. A visit is one browser tab session.">
+        <Field title="Maximum pop-ups per visit" hint="2 means up to two pop-ups while browsing in the same tab. A page refresh starts a new count.">
           <input type="number" min={1} max={10} value={settings.maxPerVisit} onChange={e=>change({maxPerVisit:Number(e.target.value)})}/>
         </Field>
       </div>
@@ -115,10 +115,10 @@ function PopupEditor({record,reload}:{record:CampaignRecord;reload:()=>Promise<C
                 <option value="all">Storefront pages</option><option value="home">Homepage only</option><option value="catalogue">Catalogue, categories and products</option>
               </select>
             </Field>
-            <Field title="Delay before showing (seconds)" hint="With 20, the pop-up can appear after at least 20 seconds of browsing in the same tab. The clock pauses when the tab is hidden. Use 0 to skip the wait.">
+            <Field title="Delay before showing (seconds)" hint="With 20, the pop-up can appear after at least 20 seconds of browsing in the same tab. The clock restarts on refresh and pauses while the tab is hidden. Use 0 to skip the wait.">
               <input type="number" min={0} max={600} value={active.delaySeconds} onChange={e=>patchPopup({delaySeconds:Number(e.target.value)})}/>
             </Field>
-            <Field title="Show this pop-up again after (hours)" hint="24 means the same browser can see this pop-up again after 24 hours. Use 0 to show it at most once per visit.">
+            <Field title="Show this pop-up again after (hours)" hint="24 means the same browser normally waits 24 hours. A refresh makes it eligible again. Use 0 for once per visit.">
               <input type="number" min={0} max={720} value={active.repeatHours} onChange={e=>patchPopup({repeatHours:Number(e.target.value)})}/>
             </Field>
             <Field title="Display priority (1–10)" hint="When several pop-ups are ready to appear, the highest number goes first. 10 is highest.">

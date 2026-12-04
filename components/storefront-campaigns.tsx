@@ -9,6 +9,7 @@ import {PopupDialog} from './popup-card';
 const CampaignContext=createContext<StorefrontCampaigns|null>(null);
 const visitKey='vcs-popup-visit-v1';
 const historyKey='vcs-popup-history-v1';
+type PopupSession={visit:PopupVisit;history:PopupHistory;reloaded:boolean};
 
 function load<T>(storage:'sessionStorage'|'localStorage',key:string,fallback:T):T {
   try {return JSON.parse(window[storage].getItem(key)||'null') as T||fallback;} catch {return fallback;}
@@ -16,6 +17,25 @@ function load<T>(storage:'sessionStorage'|'localStorage',key:string,fallback:T):
 
 function save(storage:'sessionStorage'|'localStorage',key:string,value:unknown) {
   try {window[storage].setItem(key,JSON.stringify(value));} catch {}
+}
+
+function startPopupSession():PopupSession {
+  const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined;
+  const original=navigation?.type==='reload'?new URL(navigation.name):null;
+  const reloaded=Boolean(original&&allowsPopup('all',original.pathname)&&!original.searchParams.has('websitePreview'));
+  const visit={seconds:0,count:0,seen:[]};
+  const history={last:0,seen:{}};
+  return {
+    visit:reloaded?visit:load('sessionStorage',visitKey,visit),
+    history:reloaded?history:load('localStorage',historyKey,history),
+    reloaded,
+  };
+}
+
+function rememberPopup(history:PopupHistory,id:string,shownAt:number):PopupHistory {
+  const recent=Object.entries({...history.seen,[id]:shownAt})
+    .filter(([,time])=>shownAt-time<31*86400000).sort(([,a],[,b])=>b-a).slice(0,100);
+  return {last:shownAt,seen:Object.fromEntries(recent)};
 }
 
 export function SaleNotice() {
@@ -32,8 +52,7 @@ export default function StorefrontCampaignsLayer({children}:{children:ReactNode}
   const publicSite=allowsPopup('all',path)||path==='/quotes';
   const [campaigns,setCampaigns]=useState<StorefrontCampaigns|null>(null);
   const [visible,setVisible]=useState<StorefrontPopup|null>(null);
-  const visit=useRef<PopupVisit|null>(null);
-  const history=useRef<PopupHistory|null>(null);
+  const session=useRef<PopupSession|null>(null);
 
   useEffect(()=>{
     if(!publicSite||new URLSearchParams(location.search).has('websitePreview'))return;
@@ -60,8 +79,7 @@ export default function StorefrontCampaignsLayer({children}:{children:ReactNode}
   },[visible,path]);
   useEffect(()=>{
     if(!allowsPopup('all',path)||new URLSearchParams(location.search).has('websitePreview'))return;
-    visit.current??=load('sessionStorage',visitKey,{seconds:0,count:0,seen:[]});
-    history.current??=load('localStorage',historyKey,{last:0,seen:{}});
+    const currentSession=session.current??=startPopupSession();
     let previous=performance.now();
     let wasHidden=document.hidden;
     const tick=()=>{
@@ -70,22 +88,21 @@ export default function StorefrontCampaignsLayer({children}:{children:ReactNode}
       const elapsed=Math.min((now-previous)/1000,2);
       previous=now;wasHidden=document.hidden;
       if(!countTime)return;
-      const current=visit.current!;
+      const current=currentSession.visit;
       current.seconds+=elapsed;
       if(current.seconds%5<elapsed)save('sessionStorage',visitKey,current);
       if(!campaigns||visible||document.querySelector('dialog[open]')||
          document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return;
-      const shared=load('localStorage',historyKey,history.current!);
-      const popup=nextPopup(campaigns.popups,path,current,shared);
+      const shared=load('localStorage',historyKey,currentSession.history);
+      const popup=nextPopup(campaigns.popups,path,current,currentSession.reloaded?currentSession.history:shared);
       if(!popup)return;
       const shownAt=Date.now();
       current.count+=1;
       if(!current.seen.includes(popup.id))current.seen.push(popup.id);
-      const recent=Object.entries({...shared.seen,[popup.id]:shownAt})
-        .filter(([,time])=>shownAt-time<31*86400000).sort(([,a],[,b])=>b-a).slice(0,100);
-      history.current={last:shownAt,seen:Object.fromEntries(recent)};
+      const nextShared=rememberPopup(shared,popup.id,shownAt);
+      currentSession.history=currentSession.reloaded?rememberPopup(currentSession.history,popup.id,shownAt):nextShared;
       save('sessionStorage',visitKey,current);
-      save('localStorage',historyKey,history.current);
+      save('localStorage',historyKey,nextShared);
       setVisible(popup);
     };
     const interval=setInterval(tick,750);
@@ -94,7 +111,7 @@ export default function StorefrontCampaignsLayer({children}:{children:ReactNode}
     return ()=>{
       clearInterval(interval);
       document.removeEventListener('visibilitychange',pause);
-      if(visit.current)save('sessionStorage',visitKey,visit.current);
+      save('sessionStorage',visitKey,currentSession.visit);
     };
   },[campaigns,path,visible]);
 

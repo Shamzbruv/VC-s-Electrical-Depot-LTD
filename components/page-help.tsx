@@ -10,7 +10,7 @@ const guide:Record<string,[string,string[]]>={
     'Open the sidebar to find the tools assigned to your account. If a workspace is missing, ask the owner to update your permissions.',
     'The overview shows activity for the workspaces you can access. Open a card to follow up on enquiries, manage products, open a draft, review accounting or check deliveries.',
     'Open the bell for staff notifications and mark them read after reviewing them.',
-    'Owners and admins can open Role preview to explore the two standard portals with sample data.',
+    'Owners and admins can open Role preview to explore the Owner, Admin and Supervisor workspaces with sample data.',
   ]],
   '/admin/dispatch':['Preparing and supervising deliveries',[
     'Enter the customer’s name, email, phone and destination. Copy the order or invoice reference from the accounting system so both teams can identify the same order.',
@@ -43,7 +43,7 @@ const guide:Record<string,[string,string[]]>={
   '/admin/popups':['Setting up website pop-ups',[
     'Select Add pop-up or choose an existing one. Write the public title and add a message, media, or both. To add a button, enter its label and the page it should open.',
     'Choose where the pop-up can appear and how long a visitor must browse before seeing it. A delay of 20 means at least 20 seconds in the same tab. Time in a hidden tab does not count.',
-    'Use the repeat wait to control when this specific pop-up can appear again in the same browser. Use the display rules at the top to set the gap and total limit across all pop-ups.',
+    'A browser refresh restarts the delay and visit limits. Switching tabs pauses the clock while the tab is hidden. Use the repeat wait and display rules to control how often pop-ups show during browsing.',
     'Tick Enable when published and choose dates if you want the pop-up to run for a limited time. Review the artwork and slide order in Visitor preview.',
     'Save draft to keep working privately. Select Review and publish, then Confirm publish to apply changes to the website. To take a pop-up down and keep it for later, untick Enable when published and publish again.',
   ]],
@@ -65,7 +65,7 @@ const guide:Record<string,[string,string[]]>={
     'Update product listings and their visibility in Products. Use this editor for page content.',
   ]],
   '/admin/access':['Setting up staff permissions',[
-    'Enter a staff member’s email, choose Owner or Admin and customize which workspaces an Admin can use. Give the inventory supervisor Delivery supervision.',
+    'Enter a staff member’s email and choose Owner, Admin or Supervisor. Supervisor gives access to deliveries, automated customer updates and delivery reports. Choose Admin to customize other workspaces.',
     'Choose Approve staff email, then open Edit access and click Create one-time setup link. Copy it and share it privately with the intended staff member.',
     'Open Edit access to change an Admin’s permissions or disable their access. Existing owner accounts are protected from changes in this screen.',
   ]],

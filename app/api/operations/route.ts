@@ -4,7 +4,7 @@ import {managedImage} from '../../../lib/media';
 import {catalog} from '../../../lib/catalog';
 import {campaignRoutes,findTheme,validatePromotion} from '../../../lib/campaigns';
 import {boundedJson,missingRpc,response,sameOrigin,supabase} from '../../../lib/operations-server';
-import {normalizeProfile} from '../../../lib/staff-access';
+import {defaultPermissions,normalizeProfile,portalRole} from '../../../lib/staff-access';
 import {deliveryEmail} from '../../../supabase/functions/_shared/delivery-email';
 import {ORIGIN} from '../../../lib/config';
 
@@ -133,6 +133,19 @@ export async function POST(req:Request) {
       return response(result);
     }
     if(action==='write'&&area==='staff_setup_link')return response(await supabase('/functions/v1/vc-staff-setup',{token,body:{email:input.email}}));
+    if(action==='read'&&area==='access'){
+      const accounts=await supabase<{role:string|null;permissions:string[]|null}[]>('/rest/v1/rpc/vcs_read',{
+        token,body:{p_area:area,p:input},
+      });
+      return response(accounts.map(account=>({
+        ...account,role:account.role?portalRole(account.role,account.permissions):null,
+      })));
+    }
+    if(action==='write'&&(area==='access_invite'||area==='access_save')&&input.role==='supervisor'){
+      return response(await supabase('/rest/v1/rpc/vcs_write',{token,body:{
+        p_action:area,p:{...input,role:'admin',permissions:defaultPermissions.supervisor},
+      }}));
+    }
     if(action==='read'&&area==='leads'){
       const rows=await supabase<{email:string;body:string;status:string}[]>('/rest/v1/rpc/vcs_read',{token,body:{p_area:area,p:input}});
       return response(rows.map(lead=>({...lead,likelySpam:!['reviewing','quoted'].includes(lead.status)&&isEnquirySpam(lead.email,lead.body)})));
