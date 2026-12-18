@@ -5,6 +5,7 @@ import './campaigns.css';
 import './seasonal.css';
 import StorefrontCampaignsLayer from '../components/storefront-campaigns';
 import StorefrontTheme from '../components/storefront-theme';
+import WebsiteAnalytics from '../components/website-analytics';
 import WebsiteContent from '../components/website-content';
 import {company} from '../lib/company';
 import {publicPages,siteOrigin} from '../lib/seo';
@@ -23,5 +24,5 @@ export const metadata:Metadata = {
 };
 
 export default function Layout({children}:{children:React.ReactNode}) {
-  return <html lang="en-JM"><body><StorefrontTheme><StorefrontCampaignsLayer>{children}</StorefrontCampaignsLayer></StorefrontTheme><WebsiteContent/></body></html>;
+  return <html lang="en-JM"><body><StorefrontTheme><StorefrontCampaignsLayer>{children}</StorefrontCampaignsLayer></StorefrontTheme><WebsiteContent/><WebsiteAnalytics/></body></html>;
 }
