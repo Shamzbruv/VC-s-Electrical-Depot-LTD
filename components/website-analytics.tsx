@@ -3,10 +3,10 @@
 import {useEffect,useState,useRef} from 'react';
 import {usePathname} from 'next/navigation';
 
-const ID='G-7SVHLBB783';
+const ID='G-FDDX8B59SD';
 const KEY='vc-analytics-choice';
-// Keep collection paused until property access is isolated to authorized recipients.
-const COLLECTION_ENABLED=false;
+// Dedicated VC's Electrical Depot property; public pages and opt-in only.
+const COLLECTION_ENABLED=true;
 type AnalyticsWindow=Window & {dataLayer?:unknown[];gtag?:(...args:unknown[])=>void};
 const isPublic=(path:string)=>path==='/'||path==='/shop'||path==='/quotes'||/^\/(info|product|supplies)\/[a-zA-Z0-9%_-]+$/.test(path);
 const production=()=>COLLECTION_ENABLED&&['vcselectricaldepot.com','www.vcselectricaldepot.com'].includes(location.hostname);
