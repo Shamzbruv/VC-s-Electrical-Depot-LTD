@@ -5,9 +5,11 @@ import {usePathname} from 'next/navigation';
 
 const ID='G-7SVHLBB783';
 const KEY='vc-analytics-choice';
+// Keep collection paused until property access is isolated to authorized recipients.
+const COLLECTION_ENABLED=false;
 type AnalyticsWindow=Window & {dataLayer?:unknown[];gtag?:(...args:unknown[])=>void};
 const isPublic=(path:string)=>path==='/'||path==='/shop'||path==='/quotes'||/^\/(info|product|supplies)\/[a-zA-Z0-9%_-]+$/.test(path);
-const production=()=>['vcselectricaldepot.com','www.vcselectricaldepot.com'].includes(location.hostname);
+const production=()=>COLLECTION_ENABLED&&['vcselectricaldepot.com','www.vcselectricaldepot.com'].includes(location.hostname);
 const permitted=()=>production()&&isPublic(location.pathname)&&!new URLSearchParams(location.search).has('websitePreview')&&localStorage.getItem(KEY)==='allow';
 export function trackWebsiteEvent(name:string,params:Record<string,string>={}){
   try {if(permitted())(window as AnalyticsWindow).gtag?.('event',name,params);}catch{/* analytics must never interrupt the website */}
